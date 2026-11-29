@@ -15,9 +15,10 @@
     :root {
       --bg-void: #06040f;
       --bg-indigo: #0c071d;
-      --panel-bg: rgba(17, 9, 36, 0.88);
-      --panel-hover: rgba(26, 13, 54, 0.96);
-      --border-lime: rgba(163, 255, 18, 0.35);
+      /* Semi-translucent panels so the glowing 4D hypercube shines clearly through */
+      --panel-bg: rgba(14, 8, 32, 0.68);
+      --panel-hover: rgba(24, 12, 52, 0.86);
+      --border-lime: rgba(163, 255, 18, 0.45);
       --border-magenta: #ff1ead;
       --lime: #a3ff12;
       --lime-dim: rgba(163, 255, 18, 0.14);
@@ -25,7 +26,7 @@
       --magenta-dim: rgba(255, 30, 173, 0.16);
       --indigo-glow: #5b21b6;
       --text-main: #f4f1ff;
-      --text-muted: #9e8ec7;
+      --text-muted: #b2a3d9;
       --shadow-hard: 4px 4px 0 #04020a;
     }
 
@@ -59,9 +60,9 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 15%, rgba(91, 33, 182, 0.28) 0%, transparent 60%),
-        radial-gradient(ellipse at 20% 85%, rgba(255, 30, 173, 0.12) 0%, transparent 50%),
-        radial-gradient(ellipse at 85% 80%, rgba(163, 255, 18, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 45%, rgba(91, 33, 182, 0.34) 0%, transparent 65%),
+        radial-gradient(ellipse at 20% 85%, rgba(255, 30, 173, 0.14) 0%, transparent 52%),
+        radial-gradient(ellipse at 85% 15%, rgba(163, 255, 18, 0.10) 0%, transparent 52%),
         linear-gradient(180deg, #0c071d 0%, #06040f 100%);
     }
 
@@ -78,12 +79,12 @@
       pointer-events: none;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.24) 0px,
-        rgba(0, 0, 0, 0.24) 1px,
+        rgba(0, 0, 0, 0.22) 0px,
+        rgba(0, 0, 0, 0.22) 1px,
         transparent 1px,
         transparent 3px
       );
-      opacity: 0.45;
+      opacity: 0.38;
     }
 
     .vignette {
@@ -93,8 +94,8 @@
       pointer-events: none;
       background: radial-gradient(
         circle at center,
-        transparent 35%,
-        rgba(4, 2, 10, 0.72) 100%
+        transparent 45%,
+        rgba(4, 2, 10, 0.65) 100%
       );
     }
 
@@ -133,7 +134,9 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--lime);
-      background: rgba(17, 9, 36, 0.85);
+      background: rgba(14, 8, 32, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--border-lime);
       padding: 5px 12px;
       margin-bottom: 22px;
@@ -154,7 +157,7 @@
       50% { opacity: 0.35; transform: scale(0.8); }
     }
 
-    /* Non-triangular Ringed Planet / Orbital Gyroscope Emblem */
+    /* Ringed Planet & Orbital Gyroscope Node Emblem */
     .emblem-wrap {
       width: 64px;
       height: 64px;
@@ -167,7 +170,7 @@
     .emblem-svg {
       width: 64px;
       height: 64px;
-      filter: drop-shadow(0 0 10px rgba(255, 30, 173, 0.35));
+      filter: drop-shadow(0 0 12px rgba(255, 30, 173, 0.45));
       transition: transform 0.35s ease;
     }
 
@@ -183,14 +186,14 @@
       letter-spacing: 0.06em;
       margin: 0;
       color: var(--text-main);
-      text-shadow: 3px 3px 0 #260a38;
+      text-shadow: 3px 3px 0 #180626, 0 0 18px rgba(6, 4, 15, 0.9);
     }
 
     h1 span {
       display: inline-block;
       color: var(--lime);
       letter-spacing: 0.16em;
-      text-shadow: 3px 3px 0 var(--magenta), 0 0 18px rgba(163, 255, 18, 0.3);
+      text-shadow: 3px 3px 0 var(--magenta), 0 0 20px rgba(163, 255, 18, 0.35);
     }
 
     /* Bracketed Section Divider matching Deluxe Sound */
@@ -201,8 +204,11 @@
       gap: 12px;
       margin-top: 26px;
       padding: 6px 10px;
-      border-top: 1px solid rgba(163, 255, 18, 0.25);
-      border-bottom: 1px solid rgba(255, 30, 173, 0.25);
+      background: rgba(14, 8, 32, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border-top: 1px solid rgba(163, 255, 18, 0.32);
+      border-bottom: 1px solid rgba(255, 30, 173, 0.32);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       letter-spacing: 0.14em;
@@ -234,6 +240,8 @@
       gap: 16px;
       padding: 16px 20px;
       background: var(--panel-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--border-lime);
       text-decoration: none;
       color: var(--text-main);
@@ -251,7 +259,7 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
       line-height: 1;
-      color: rgba(163, 255, 18, 0.5);
+      color: rgba(163, 255, 18, 0.65);
       pointer-events: none;
       transition: color 0.16s ease;
     }
@@ -268,8 +276,8 @@
       transform: translate(-2px, -2px);
       box-shadow:
         6px 6px 0 #04020a,
-        0 0 18px rgba(255, 30, 173, 0.25),
-        inset 0 0 0 1px rgba(255, 30, 173, 0.35);
+        0 0 20px rgba(255, 30, 173, 0.3),
+        inset 0 0 0 1px rgba(255, 30, 173, 0.4);
       outline: none;
     }
 
@@ -305,7 +313,7 @@
       color: var(--bg-void);
       background: var(--lime);
       border-color: var(--lime);
-      box-shadow: 0 0 12px rgba(163, 255, 18, 0.45);
+      box-shadow: 0 0 12px rgba(163, 255, 18, 0.5);
     }
 
     /* Card Text Content */
@@ -325,6 +333,7 @@
       text-transform: uppercase;
       line-height: 1.25;
       color: var(--text-main);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
       transition: color 0.16s ease;
     }
 
@@ -375,20 +384,21 @@
     footer {
       text-align: center;
       margin-top: 34px;
-      padding-top: 18px;
-      border-top: 1px dashed rgba(158, 142, 199, 0.28);
+      padding: 16px 12px 6px;
+      border-top: 1px dashed rgba(178, 163, 217, 0.35);
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
       line-height: 1.75;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      text-shadow: 0 1px 4px rgba(4, 2, 10, 0.95);
     }
 
     footer a {
       color: var(--lime);
       text-decoration: none;
-      border-bottom: 1px solid rgba(163, 255, 18, 0.4);
+      border-bottom: 1px solid rgba(163, 255, 18, 0.45);
       transition: color 0.16s ease, border-color 0.16s ease;
     }
 
@@ -434,7 +444,7 @@
 </head>
 <body>
 
-  <!-- Ambient Cosmic Starfield & Wireframe Hyperboloid Canvas -->
+  <!-- Ambient Cosmic Starfield & Luminous 4D Hypercube (Tesseract) Canvas -->
   <div class="cosmos-stage" aria-hidden="true">
     <canvas id="cosmos-canvas"></canvas>
   </div>
@@ -444,7 +454,7 @@
   <main>
     <header>
       <div class="status-kicker">
-<!--        <span class="status-dot" aria-hidden="true"></span>  -->
+        <span class="status-dot" aria-hidden="true"></span>
         <span>~TRANSMISSION NEXUS // ONLINE~</span>
       </div>
 
@@ -452,7 +462,7 @@
       <div class="emblem-wrap">
         <svg class="emblem-svg" viewBox="0 0 64 64" aria-hidden="true">
           <!-- Outer Gyroscope Ring -->
-          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(163, 255, 18, 0.28)" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(163, 255, 18, 0.34)" stroke-width="1" stroke-dasharray="3 3"/>
           <!-- Tilted Planetary Ring (Back Arc) -->
           <path d="M 8 40 A 26 9 -24 0 1 56 24" fill="none" stroke="#a3ff12" stroke-width="2" stroke-linecap="round"/>
           <!-- Core Planet Sphere -->
@@ -497,7 +507,8 @@
         <span class="corner-tick br" aria-hidden="true">+</span>
         <span class="glyph">RDT</span>
         <span class="text">
-          <span class="label">Roski Deluxe Technika</span>
+          <span class="label">Roski Deluxe Technical</span>
+          <span class="url">roskidlx.github.io/garage.html</span>
         </span>
         <span class="go" aria-hidden="true">+</span>
       </a>
@@ -507,9 +518,10 @@
         <span class="corner-tick tr" aria-hidden="true">+</span>
         <span class="corner-tick bl" aria-hidden="true">+</span>
         <span class="corner-tick br" aria-hidden="true">+</span>
-        <span class="glyph">RDB</span>
+        <span class="glyph">HW</span>
         <span class="text">
-          <span class="label">RDLX BIOMICS</span>
+          <span class="label">Hunter's Web</span>
+          <span class="url">roskidlx.github.io/huntersweb.html</span>
         </span>
         <span class="go" aria-hidden="true">+</span>
       </a>
@@ -535,8 +547,11 @@
 
   <script>
     /**
-     * Subtle Cosmic Starfield & Rotating 3D Ruled Hyperboloid Wireframe
-     * Palette: Deep Indigo (#06040f / #6d28d9), Acid Lime (#a3ff12), Hot Magenta (#ff1ead)
+     * Luminous 4D Hypercube (Tesseract) & Cosmic Starfield Canvas
+     * - 16 vertices in 4D space: (±1, ±1, ±1, ±1)
+     * - 32 edges connecting vertices differing by 1 coordinate
+     * - True 4D rotations (XW, YW, ZW) + 3D spatial rotations (XY, YZ) + interactive cursor tilt
+     * - Palette: Deep Indigo (#06040f / #7c3aed), Acid Lime (#a3ff12), Hot Magenta (#ff1ead)
      */
     (function () {
       const canvas = document.getElementById('cosmos-canvas');
@@ -568,39 +583,107 @@
       window.addEventListener('resize', resize);
       resize();
 
-      // Delicate cosmic starfield dots
+      // Cosmic starfield dots
       const STAR_COLORS = ['#a3ff12', '#ff1ead', '#c4b5fd', '#f4f1ff'];
-      const stars = Array.from({ length: 130 }, () => ({
+      const stars = Array.from({ length: 145 }, () => ({
         x: Math.random(),
         y: Math.random(),
-        size: Math.random() < 0.2 ? 1.8 : 1.0,
+        size: Math.random() < 0.25 ? 2.0 : 1.1,
         depth: 0.2 + Math.random() * 0.8,
         phase: Math.random() * Math.PI * 2,
         speed: 0.6 + Math.random() * 1.8,
         color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)]
       }));
 
-      // 3D projection helper
-      function project(x, y, z, rotY, rotX, fov, scale, cx, cy) {
-        const cosY = Math.cos(rotY);
-        const sinY = Math.sin(rotY);
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
+      // Construct 16 vertices of a 4D unit hypercube: (±1, ±1, ±1, ±1)
+      const vertices4D = [];
+      for (let i = 0; i < 16; i++) {
+        vertices4D.push([
+          (i & 1) ? 1 : -1,
+          (i & 2) ? 1 : -1,
+          (i & 4) ? 1 : -1,
+          (i & 8) ? 1 : -1
+        ]);
+      }
 
-        const cosX = Math.cos(rotX);
-        const sinX = Math.sin(rotX);
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = y * sinX + z1 * cosX;
+      // Construct 32 edges of the tesseract (pairs differing in exactly 1 bit)
+      // bit 0,1,2 = 3D cube edges (inner/outer cubes), bit 3 = 4D hyper-struts
+      const edges = [];
+      for (let i = 0; i < 16; i++) {
+        for (let b = 0; b < 4; b++) {
+          const j = i ^ (1 << b);
+          if (i < j) {
+            edges.push({ a: i, b: j, dim: b });
+          }
+        }
+      }
 
-        const p = fov / (fov + z2);
+      // Rotate a 4D point through 4D & 3D planes and stereographically project to 2D
+      function projectHypercubeVertex(v, angles, scale, cx, cy) {
+        let [x, y, z, w] = v;
+
+        // 1. 4D XW rotation (turns the inner cube inside-out into the outer cube)
+        let cos = Math.cos(angles.xw);
+        let sin = Math.sin(angles.xw);
+        let nx = x * cos - w * sin;
+        let nw = x * sin + w * cos;
+        x = nx;
+        w = nw;
+
+        // 2. 4D ZW rotation
+        cos = Math.cos(angles.zw);
+        sin = Math.sin(angles.zw);
+        let nz = z * cos - w * sin;
+        nw = z * sin + w * cos;
+        z = nz;
+        w = nw;
+
+        // 3. 3D XZ (Yaw) rotation
+        cos = Math.cos(angles.xz);
+        sin = Math.sin(angles.xz);
+        nx = x * cos - z * sin;
+        nz = x * sin + z * cos;
+        x = nx;
+        z = nz;
+
+        // 4. 3D YZ (Pitch) rotation
+        cos = Math.cos(angles.yz);
+        sin = Math.sin(angles.yz);
+        let ny = y * cos - z * sin;
+        nz = y * sin + z * cos;
+        y = ny;
+        z = nz;
+
+        // 5. 3D XY (Roll) subtle rotation
+        cos = Math.cos(angles.xy);
+        sin = Math.sin(angles.xy);
+        nx = x * cos - y * sin;
+        ny = x * sin + y * cos;
+        x = nx;
+        y = ny;
+
+        // Stereographic projection from 4D -> 3D
+        const dist4D = 3.1;
+        const factor4D = dist4D / (dist4D - w);
+        const x3 = x * factor4D;
+        const y3 = y * factor4D;
+        const z3 = z * factor4D;
+
+        // Perspective projection from 3D -> 2D
+        const dist3D = 4.2;
+        const factor3D = dist3D / (dist3D - z3);
+
         return {
-          x: cx + x1 * scale * p,
-          y: cy + y2 * scale * p
+          x: cx + x3 * scale * factor3D,
+          y: cy + y3 * scale * factor3D,
+          z3,
+          w,
+          depthScale: factor4D * factor3D
         };
       }
 
       let lastTime = performance.now();
-      let elapsed = 0;
+      let elapsed = 0.65; // Start at an iconic angled tesseract pose
 
       function render(now) {
         const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -609,17 +692,17 @@
           elapsed += dt;
         }
 
-        pointer.x += (pointer.targetX - pointer.x) * 0.04;
-        pointer.y += (pointer.targetY - pointer.y) * 0.04;
+        pointer.x += (pointer.targetX - pointer.x) * 0.05;
+        pointer.y += (pointer.targetY - pointer.y) * 0.05;
 
         ctx.clearRect(0, 0, width, height);
 
-        // 1. Draw subtle starfield
+        // 1. Draw cosmic starfield
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
-          const sx = ((s.x * width - pointer.x * 18 * s.depth) % width + width) % width;
-          const sy = ((s.y * height - pointer.y * 18 * s.depth) % height + height) % height;
-          const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase));
+          const sx = ((s.x * width - pointer.x * 20 * s.depth) % width + width) % width;
+          const sy = ((s.y * height - pointer.y * 20 * s.depth) % height + height) % height;
+          const alpha = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase));
 
           ctx.globalAlpha = alpha;
           ctx.fillStyle = s.color;
@@ -627,78 +710,104 @@
         }
         ctx.globalAlpha = 1;
 
-        // 2. Draw subtle 3D Ruled Hyperboloid Lattice behind UI
+        // 2. Project all 16 vertices of the 4D Hypercube
         const cx = width * 0.5;
         const cy = height * 0.5;
-        const scale = Math.min(Math.min(width, height) * 0.44, 410);
-        const fov = 3.6;
-        const rotY = elapsed * 0.14 + pointer.x * 0.28;
-        const rotX = 0.22 + pointer.y * 0.2;
+        const baseScale = Math.min(Math.min(width, height) * 0.27, 250);
 
-        const halfH = 0.92;
-        const waistR = 0.36;
-        const flareR = 0.88;
-        const twist = 1.95;
-        const generators = 28;
+        const angles = {
+          xw: elapsed * 0.42,
+          zw: elapsed * 0.27,
+          xz: elapsed * 0.31 + pointer.x * 0.45,
+          yz: 0.36 + elapsed * 0.19 + pointer.y * 0.38,
+          xy: elapsed * 0.12
+        };
 
-        // Ruled generator lines (alternating indigo, magenta, lime at low opacity)
-        for (let g = 0; g < generators; g++) {
-          const theta = (g / generators) * Math.PI * 2;
-          const xTop = flareR * Math.cos(theta);
-          const zTop = flareR * Math.sin(theta);
+        const projected = vertices4D.map((v) =>
+          projectHypercubeVertex(v, angles, baseScale, cx, cy)
+        );
 
-          // Family A
-          const xBotA = flareR * Math.cos(theta + twist);
-          const zBotA = flareR * Math.sin(theta + twist);
-          const p1A = project(xTop, -halfH, zTop, rotY, rotX, fov, scale, cx, cy);
-          const p2A = project(xBotA, halfH, zBotA, rotY, rotX, fov, scale, cx, cy);
+        // Sort edges back-to-front by average 3D depth so foreground beams layer cleanly
+        const sortedEdges = edges
+          .map((edge) => {
+            const pA = projected[edge.a];
+            const pB = projected[edge.b];
+            return {
+              ...edge,
+              pA,
+              pB,
+              avgZ: (pA.z3 + pB.z3) * 0.5,
+              avgW: (pA.w + pB.w) * 0.5
+            };
+          })
+          .sort((e1, e2) => e1.avgZ - e2.avgZ);
 
-          ctx.strokeStyle = g % 4 === 0
-            ? 'rgba(163, 255, 18, 0.14)'
-            : 'rgba(124, 58, 237, 0.16)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(p1A.x, p1A.y);
-          ctx.lineTo(p2A.x, p2A.y);
-          ctx.stroke();
+        // 3. Draw luminous hypercube struts
+        ctx.save();
+        ctx.lineCap = 'round';
 
-          // Family B (counter-twisted)
-          const xBotB = flareR * Math.cos(theta - twist);
-          const zBotB = flareR * Math.sin(theta - twist);
-          const p2B = project(xBotB, halfH, zBotB, rotY, rotX, fov, scale, cx, cy);
+        for (let i = 0; i < sortedEdges.length; i++) {
+          const { pA, pB, dim, avgZ, avgW } = sortedEdges[i];
+          // Normalize depth (-1.5 to +1.5) -> 0..1 brightness
+          const depthNorm = Math.max(0.25, Math.min(1, (avgZ + 1.6) / 3.0));
 
-          ctx.strokeStyle = g % 4 === 2
-            ? 'rgba(255, 30, 173, 0.14)'
-            : 'rgba(91, 33, 182, 0.14)';
-          ctx.beginPath();
-          ctx.moveTo(p1A.x, p1A.y);
-          ctx.lineTo(p2B.x, p2B.y);
-          ctx.stroke();
-        }
+          let strokeColor;
+          let glowColor;
+          let lineWidth;
 
-        // Latitude rings along the hyperboloid
-        const ringCount = 9;
-        const segs = 64;
-        for (let r = 0; r < ringCount; r++) {
-          const t = (r / (ringCount - 1)) * 2 - 1; // -1 to 1
-          const y = t * halfH;
-          const radius = Math.sqrt(waistR * waistR + (flareR * flareR - waistR * waistR) * t * t);
-          const isRim = r === 0 || r === ringCount - 1;
-
-          ctx.strokeStyle = isRim
-            ? 'rgba(163, 255, 18, 0.28)'
-            : 'rgba(255, 30, 173, 0.11)';
-          ctx.lineWidth = isRim ? 1.3 : 0.8;
-          ctx.beginPath();
-
-          for (let s = 0; s <= segs; s++) {
-            const a = (s / segs) * Math.PI * 2;
-            const pt = project(Math.cos(a) * radius, y, Math.sin(a) * radius, rotY, rotX, fov, scale, cx, cy);
-            if (s === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
+          if (dim === 3) {
+            // 4D hyper-struts connecting inner & outer cubes: luminous Indigo-Violet
+            strokeColor = `rgba(167, 139, 250, ${0.32 + depthNorm * 0.42})`;
+            glowColor = 'rgba(139, 92, 246, 0.55)';
+            lineWidth = 1.1 + depthNorm * 0.8;
+          } else if (avgW >= 0) {
+            // Foreground W-cell: vibrant Acid Lime (#a3ff12)
+            strokeColor = `rgba(163, 255, 18, ${0.36 + depthNorm * 0.54})`;
+            glowColor = 'rgba(163, 255, 18, 0.65)';
+            lineWidth = 1.3 + depthNorm * 1.1;
+          } else {
+            // Counter W-cell: vibrant Hot Magenta (#ff1ead)
+            strokeColor = `rgba(255, 30, 173, ${0.34 + depthNorm * 0.52})`;
+            glowColor = 'rgba(255, 30, 173, 0.65)';
+            lineWidth = 1.2 + depthNorm * 1.0;
           }
+
+          ctx.shadowBlur = 10 * depthNorm;
+          ctx.shadowColor = glowColor;
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = lineWidth;
+
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
         }
+
+        // 4. Draw glowing vertex nodes at all 16 hypercube corners
+        for (let i = 0; i < projected.length; i++) {
+          const p = projected[i];
+          const depthNorm = Math.max(0.3, Math.min(1, (p.z3 + 1.6) / 3.0));
+          const isLime = p.w >= 0;
+          const nodeColor = isLime ? '#a3ff12' : '#ff1ead';
+          const radius = 1.8 + depthNorm * 2.1;
+
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = nodeColor;
+          ctx.fillStyle = nodeColor;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Crisp bright core pinpoint
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
 
         requestAnimationFrame(render);
       }
