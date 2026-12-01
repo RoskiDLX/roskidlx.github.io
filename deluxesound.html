@@ -136,9 +136,8 @@
     border:2px solid var(--line);
     padding:16px;
     position:relative;
-    background: rgba(9, 6, 22, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    /* Semi-opaque dark indigo without live backdrop-filter blur for smooth Chromebook GPU compositing */
+    background: rgba(10, 8, 24, 0.88);
   }
   .player-frame::before{
     content:"";
@@ -187,9 +186,8 @@
     border:2px solid var(--line);
     padding:16px;
     position:relative;
-    background: rgba(9, 6, 22, 0.72);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    /* Crisp semi-opaque panel keeps hypercube visible without expensive per-frame blur */
+    background: rgba(10, 8, 24, 0.88);
   }
 
   .links::before{
@@ -383,18 +381,22 @@
 
 <script>
   /**
-   * Procedural Clustered Star Sky, Multi-Angle Shooting Stars & Large 3D Wireframe Hypercube
+   * Chromebook-Optimized Procedural Clustered Star Sky, Multi-Angle Shooting Stars & Large 3D Wireframe Hypercube
    */
   const canvas = document.getElementById('canvas3d');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true });
 
   let width = 0;
   let height = 0;
-  let dpr = 1;
+  // Cap resolution at 1x CSS pixels (dpr = 1) so high-DPI Chromebook screens don't render 4x extra pixels per frame
+  const dpr = 1;
 
-  // Offscreen static backdrop layer (deep indigo nebula + galactic dust glow) for buttery 60fps performance
+  // Offscreen static backdrop buffer (deep indigo nebula + galactic band + faint micro-dust)
   const skyBuffer = document.createElement('canvas');
   const skyCtx = skyBuffer.getContext('2d');
+
+  // Pre-rendered offscreen star sprite cache for ultra-fast drawImage() stamping
+  const starSprites = {};
 
   const PALETTE = {
     lime: '#c8ff66',
@@ -408,6 +410,59 @@
   let stars = [];
   let shootingStars = [];
   let sparkleBits = [];
+  let animFrameId = null;
+  let spawnIntervalId = null;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Build pre-rendered star sprites once so the 60fps loop uses fast drawImage() instead of arcs/gradients
+  function buildStarSprites() {
+    const colors = Object.values(PALETTE);
+    const kinds = ['pixel', 'orb', 'flare'];
+
+    colors.forEach((color) => {
+      kinds.forEach((kind) => {
+        const key = kind + '_' + color;
+        const sprite = document.createElement('canvas');
+        const sCtx = sprite.getContext('2d');
+
+        if (kind === 'pixel') {
+          sprite.width = 4;
+          sprite.height = 4;
+          sCtx.fillStyle = color;
+          sCtx.fillRect(1, 1, 2, 2);
+        } else if (kind === 'orb') {
+          sprite.width = 14;
+          sprite.height = 14;
+          const grad = sCtx.createRadialGradient(7, 7, 0.5, 7, 7, 6.5);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, color);
+          grad.addColorStop(1, 'transparent');
+          sCtx.fillStyle = grad;
+          sCtx.fillRect(0, 0, 14, 14);
+        } else {
+          // 4-point diffraction-flare star sprite
+          sprite.width = 22;
+          sprite.height = 22;
+          const mid = 11;
+          const glow = sCtx.createRadialGradient(mid, mid, 0.5, mid, mid, 9);
+          glow.addColorStop(0, color);
+          glow.addColorStop(1, 'transparent');
+          sCtx.fillStyle = glow;
+          sCtx.fillRect(0, 0, 22, 22);
+
+          sCtx.fillStyle = color;
+          sCtx.fillRect(mid - 9, mid - 0.5, 18, 1);
+          sCtx.fillRect(mid - 0.5, mid - 9, 1, 18);
+
+          sCtx.fillStyle = '#ffffff';
+          sCtx.fillRect(mid - 1.5, mid - 1.5, 3, 3);
+        }
+
+        starSprites[key] = sprite;
+      });
+    });
+  }
 
   // Gaussian-like random helper for organic star clusters
   function randNormal() {
@@ -472,13 +527,13 @@
     skyCtx.fillRect(-width, -height * 0.4, width * 2, height * 0.8);
     skyCtx.restore();
 
-    // 3. Soft Nebula Clouds anchored to Star Clusters
+    // 3. Soft Nebula Clouds anchored to 5 Organic Star Clusters
     const clusters = [
-      { cx: width * 0.18, cy: height * 0.22, spread: Math.min(width, height) * 0.11, count: 65, tint: 'lime', nebula: 'rgba(200, 255, 102, 0.055)' },
-      { cx: width * 0.82, cy: height * 0.28, spread: Math.min(width, height) * 0.12, count: 70, tint: 'magenta', nebula: 'rgba(255, 46, 126, 0.065)' },
-      { cx: width * 0.25, cy: height * 0.78, spread: Math.min(width, height) * 0.13, count: 60, tint: 'lavender', nebula: 'rgba(138, 92, 246, 0.075)' },
-      { cx: width * 0.78, cy: height * 0.74, spread: Math.min(width, height) * 0.10, count: 55, tint: 'lime', nebula: 'rgba(138, 92, 246, 0.06)' },
-      { cx: width * 0.52, cy: height * 0.46, spread: Math.min(width, height) * 0.16, count: 50, tint: 'magenta', nebula: 'rgba(138, 92, 246, 0.07)' }
+      { cx: width * 0.18, cy: height * 0.22, spread: Math.min(width, height) * 0.11, count: 48, tint: 'lime', nebula: 'rgba(200, 255, 102, 0.055)' },
+      { cx: width * 0.82, cy: height * 0.28, spread: Math.min(width, height) * 0.12, count: 52, tint: 'magenta', nebula: 'rgba(255, 46, 126, 0.065)' },
+      { cx: width * 0.25, cy: height * 0.78, spread: Math.min(width, height) * 0.13, count: 45, tint: 'lavender', nebula: 'rgba(138, 92, 246, 0.075)' },
+      { cx: width * 0.78, cy: height * 0.74, spread: Math.min(width, height) * 0.10, count: 42, tint: 'lime', nebula: 'rgba(138, 92, 246, 0.06)' },
+      { cx: width * 0.52, cy: height * 0.46, spread: Math.min(width, height) * 0.16, count: 38, tint: 'magenta', nebula: 'rgba(138, 92, 246, 0.07)' }
     ];
 
     clusters.forEach((c) => {
@@ -489,10 +544,18 @@
       skyCtx.fillRect(0, 0, width, height);
     });
 
-    // 4. Generate Unique Clustered + Galactic Band + Field Stars
+    // 4. Bake faint static background micro-dust directly into skyBuffer (zero per-frame cost!)
+    const microDustCount = Math.floor((width * height) / 4500);
+    for (let i = 0; i < microDustCount; i++) {
+      skyCtx.globalAlpha = 0.18 + Math.random() * 0.35;
+      skyCtx.fillStyle = pickStarColor('mixed');
+      skyCtx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
+    }
+    skyCtx.globalAlpha = 1;
+
+    // 5. Generate Animated Clustered + Galactic Ribbon + Deep-Field Stars
     stars = [];
 
-    // Cluster members (dense organic pockets)
     clusters.forEach((c) => {
       for (let i = 0; i < c.count; i++) {
         const distFactor = Math.abs(randNormal());
@@ -502,16 +565,17 @@
         const y = c.cy + Math.sin(angle) * r;
         if (x < 0 || x > width || y < 0 || y > height) continue;
 
-        const isCoreBright = distFactor < 0.45 && Math.random() < 0.22;
+        const isCoreBright = distFactor < 0.45 && Math.random() < 0.24;
+        const kind = isCoreBright ? 'flare' : (Math.random() < 0.35 ? 'orb' : 'pixel');
+        const color = pickStarColor(c.tint);
         stars.push({
           x,
           y,
-          size: isCoreBright ? (1.8 + Math.random() * 1.3) : (0.6 + Math.random() * 1.1),
-          kind: isCoreBright ? 'flare' : (Math.random() < 0.35 ? 'orb' : 'pixel'),
-          color: pickStarColor(c.tint),
+          scale: isCoreBright ? (0.85 + Math.random() * 0.45) : (0.55 + Math.random() * 0.55),
+          sprite: starSprites[kind + '_' + color],
           phase: Math.random() * Math.PI * 2,
-          twinkleSpeed: 0.012 + Math.random() * 0.032,
-          baseAlpha: isCoreBright ? 0.85 : (0.35 + Math.random() * 0.5),
+          twinkleSpeed: 0.012 + Math.random() * 0.03,
+          baseAlpha: isCoreBright ? 0.9 : (0.4 + Math.random() * 0.5),
           driftX: (Math.random() - 0.5) * 0.05,
           driftY: (Math.random() - 0.5) * 0.05
         });
@@ -519,7 +583,7 @@
     });
 
     // Diagonal Galactic Ribbon stars
-    const ribbonCount = Math.floor((width * height) / 9500);
+    const ribbonCount = Math.min(95, Math.floor((width * height) / 14000));
     for (let i = 0; i < ribbonCount; i++) {
       const t = Math.random();
       const perp = randNormal() * (Math.min(width, height) * 0.14);
@@ -527,56 +591,61 @@
       const y = (1 - t) * height * 0.85 + height * 0.08 + perp * 0.85;
       if (x < 0 || x > width || y < 0 || y > height) continue;
 
-      const isFlare = Math.random() < 0.08;
+      const isFlare = Math.random() < 0.09;
+      const kind = isFlare ? 'flare' : 'pixel';
+      const color = pickStarColor('mixed');
       stars.push({
         x,
         y,
-        size: isFlare ? (1.7 + Math.random() * 1.1) : (0.6 + Math.random() * 1.0),
-        kind: isFlare ? 'flare' : 'pixel',
-        color: pickStarColor('mixed'),
+        scale: isFlare ? (0.8 + Math.random() * 0.4) : (0.6 + Math.random() * 0.5),
+        sprite: starSprites[kind + '_' + color],
         phase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 0.01 + Math.random() * 0.028,
-        baseAlpha: 0.3 + Math.random() * 0.55,
-        driftX: (Math.random() - 0.5) * 0.07,
-        driftY: (Math.random() - 0.5) * 0.07
+        twinkleSpeed: 0.01 + Math.random() * 0.026,
+        baseAlpha: 0.35 + Math.random() * 0.55,
+        driftX: (Math.random() - 0.5) * 0.06,
+        driftY: (Math.random() - 0.5) * 0.06
       });
     }
 
     // Scattered deep-field stars
-    const fieldCount = Math.floor((width * height) / 11000);
+    const fieldCount = Math.min(80, Math.floor((width * height) / 16000));
     for (let i = 0; i < fieldCount; i++) {
-      const isFlare = Math.random() < 0.1;
+      const isFlare = Math.random() < 0.11;
+      const kind = isFlare ? 'flare' : (Math.random() < 0.3 ? 'orb' : 'pixel');
+      const color = pickStarColor('mixed');
       stars.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: isFlare ? (1.9 + Math.random() * 1.1) : (0.7 + Math.random() * 1.1),
-        kind: isFlare ? 'flare' : (Math.random() < 0.3 ? 'orb' : 'pixel'),
-        color: pickStarColor('mixed'),
+        scale: isFlare ? (0.85 + Math.random() * 0.45) : (0.6 + Math.random() * 0.5),
+        sprite: starSprites[kind + '_' + color],
         phase: Math.random() * Math.PI * 2,
-        twinkleSpeed: 0.008 + Math.random() * 0.025,
-        baseAlpha: 0.35 + Math.random() * 0.55,
-        driftX: (Math.random() - 0.5) * 0.09,
-        driftY: (Math.random() - 0.5) * 0.09
+        twinkleSpeed: 0.008 + Math.random() * 0.024,
+        baseAlpha: 0.4 + Math.random() * 0.5,
+        driftX: (Math.random() - 0.5) * 0.08,
+        driftY: (Math.random() - 0.5) * 0.08
       });
     }
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildProceduralSky();
+    if (prefersReducedMotion) {
+      drawFrame(false);
+    }
   }
 
+  buildStarSprites();
   window.addEventListener('resize', resize);
   resize();
 
   // ---------- Frequent Multi-Angle Shooting Stars & Sparkle Bits ----------
   function spawnShootingStar(initialBurst = false) {
-    // Varied diagonal trajectories across the sky
+    if (document.hidden || prefersReducedMotion) return;
+
     const fromRight = Math.random() < 0.25;
     const startX = initialBurst
       ? Math.random() * width
@@ -598,33 +667,19 @@
       speed: 7 + Math.random() * 8.5,
       angle: baseAngle,
       opacity: 1,
-      decay: 0.011 + Math.random() * 0.012,
+      decay: 0.012 + Math.random() * 0.012,
       headColor: isLimeLead ? PALETTE.lime : PALETTE.magenta,
-      tailColor: isLimeLead ? 'rgba(255, 46, 126, 0)' : 'rgba(138, 92, 246, 0)',
-      thickness: 1.3 + Math.random() * 1.1
+      tailMidColor: isLimeLead ? 'rgba(200, 255, 102, 0.5)' : 'rgba(255, 46, 126, 0.5)',
+      tailEndColor: isLimeLead ? 'rgba(255, 46, 126, 0)' : 'rgba(138, 92, 246, 0)',
+      thickness: 1.4 + Math.random() * 1.0
     });
   }
 
-  // Seed initial shooting stars on load
-  for (let i = 0; i < 3; i++) {
-    spawnShootingStar(true);
-  }
-
-  // Spawn frequent shooting stars (often in pairs/showers)
-  setInterval(() => {
-    spawnShootingStar(false);
-    if (Math.random() < 0.42) {
-      setTimeout(() => spawnShootingStar(false), 180 + Math.random() * 320);
-    }
-  }, 950);
-
   // ---------- Large Pure 3D Wireframe Hypercube (Tesseract) ----------
-  // Nested outer cube and inner cube in 3D space (no 4D morphing)
   const OUTER_HALF = 1.0;
   const INNER_HALF = 0.5;
   const tesseractVertices = [];
 
-  // 0..7: Outer cube vertices
   for (let x = -1; x <= 1; x += 2) {
     for (let y = -1; y <= 1; y += 2) {
       for (let z = -1; z <= 1; z += 2) {
@@ -632,7 +687,6 @@
       }
     }
   }
-  // 8..15: Inner cube vertices
   for (let x = -1; x <= 1; x += 2) {
     for (let y = -1; y <= 1; y += 2) {
       for (let z = -1; z <= 1; z += 2) {
@@ -642,7 +696,6 @@
   }
 
   const tesseractEdges = [];
-  // Outer cube 12 edges
   for (let i = 0; i < 8; i++) {
     for (let j = i + 1; j < 8; j++) {
       const diff =
@@ -652,7 +705,6 @@
       if (diff === 1) tesseractEdges.push({ a: i, b: j, type: 'outer' });
     }
   }
-  // Inner cube 12 edges
   for (let i = 8; i < 16; i++) {
     for (let j = i + 1; j < 16; j++) {
       const diff =
@@ -662,7 +714,6 @@
       if (diff === 1) tesseractEdges.push({ a: i, b: j, type: 'inner' });
     }
   }
-  // 8 diagonal hyper-struts linking outer & inner cubes
   for (let i = 0; i < 8; i++) {
     tesseractEdges.push({ a: i, b: i + 8, type: 'strut' });
   }
@@ -671,64 +722,54 @@
   let angleY = 0.65;
   let angleZ = 0.18;
 
-  function render() {
-    // 1. Blit deep indigo nebula sky buffer
+  function drawFrame(advance = true) {
+    // 1. Blit pre-rendered deep indigo nebula sky buffer
     ctx.drawImage(skyBuffer, 0, 0, width, height);
 
-    // 2. Animate and render unique clustered starfield
+    // 2. Stamp unique clustered stars using offscreen sprites (zero per-frame gradient/blur allocation)
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      s.phase += s.twinkleSpeed;
-      s.x += s.driftX;
-      s.y += s.driftY;
+      if (advance) {
+        s.phase += s.twinkleSpeed;
+        s.x += s.driftX;
+        s.y += s.driftY;
 
-      if (s.x < 0) s.x += width;
-      if (s.x > width) s.x -= width;
-      if (s.y < 0) s.y += height;
-      if (s.y > height) s.y -= height;
+        if (s.x < 0) s.x += width;
+        if (s.x > width) s.x -= width;
+        if (s.y < 0) s.y += height;
+        if (s.y > height) s.y -= height;
+      }
 
       const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
-      const alpha = Math.min(1, s.baseAlpha * twinkle);
+      ctx.globalAlpha = Math.min(1, s.baseAlpha * twinkle);
 
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = s.color;
-
-      if (s.kind === 'pixel') {
-        ctx.fillRect(s.x, s.y, s.size, s.size);
-      } else if (s.kind === 'orb') {
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        // Diffraction-flare star (4-point cross + bright core)
-        const arm = s.size * (2.2 + 0.7 * Math.sin(s.phase));
-        ctx.fillRect(s.x - arm, s.y - 0.5, arm * 2, 1);
-        ctx.fillRect(s.x - 0.5, s.y - arm, 1, arm * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
-      }
+      const spr = s.sprite;
+      const w = spr.width * s.scale;
+      const h = spr.height * s.scale;
+      ctx.drawImage(spr, s.x - w * 0.5, s.y - h * 0.5, w, h);
     }
     ctx.globalAlpha = 1;
 
-    // 3. Render Shooting Stars & Shed Sparkle Bits
+    // 3. Render Shooting Stars & Shed Pixel Sparkle Bits
     for (let i = shootingStars.length - 1; i >= 0; i--) {
       const ss = shootingStars[i];
-      ss.x += Math.cos(ss.angle) * ss.speed;
-      ss.y += Math.sin(ss.angle) * ss.speed;
-      ss.opacity -= ss.decay;
+      if (advance) {
+        ss.x += Math.cos(ss.angle) * ss.speed;
+        ss.y += Math.sin(ss.angle) * ss.speed;
+        ss.opacity -= ss.decay;
 
-      // Shed pixel sparkle bits behind the shooting star
-      if (Math.random() < 0.65 && ss.opacity > 0.2) {
-        sparkleBits.push({
-          x: ss.x + (Math.random() - 0.5) * 4,
-          y: ss.y + (Math.random() - 0.5) * 4,
-          vx: (Math.random() - 0.5) * 0.9,
-          vy: (Math.random() - 0.5) * 0.9,
-          size: Math.random() < 0.4 ? 2 : 1.2,
-          alpha: ss.opacity * 0.9,
-          decay: 0.025 + Math.random() * 0.025,
-          color: Math.random() < 0.5 ? PALETTE.lime : PALETTE.magenta
-        });
+        if (Math.random() < 0.55 && ss.opacity > 0.25 && sparkleBits.length < 90) {
+          sparkleBits.push({
+            x: ss.x + (Math.random() - 0.5) * 4,
+            y: ss.y + (Math.random() - 0.5) * 4,
+            vx: (Math.random() - 0.5) * 0.85,
+            vy: (Math.random() - 0.5) * 0.85,
+            size: Math.random() < 0.4 ? 2 : 1.5,
+            alpha: ss.opacity * 0.9,
+            decay: 0.028 + Math.random() * 0.025,
+            color: Math.random() < 0.5 ? PALETTE.lime : PALETTE.magenta
+          });
+        }
       }
 
       if (ss.opacity <= 0 || ss.x < -150 || ss.x > width + 150 || ss.y > height + 150) {
@@ -741,34 +782,33 @@
 
       const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
       grad.addColorStop(0, ss.headColor);
-      grad.addColorStop(0.35, 'rgba(200, 255, 102, ' + (ss.opacity * 0.55) + ')');
-      grad.addColorStop(1, ss.tailColor);
+      grad.addColorStop(0.35, ss.tailMidColor);
+      grad.addColorStop(1, ss.tailEndColor);
 
-      ctx.save();
       ctx.globalAlpha = ss.opacity;
       ctx.strokeStyle = grad;
       ctx.lineWidth = ss.thickness;
-      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(ss.x, ss.y);
       ctx.lineTo(tailX, tailY);
       ctx.stroke();
 
-      // Bright 4-point star head
+      // Crisp 4-point star head
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(ss.x - 1.5, ss.y - 1.5, 3, 3);
       ctx.fillStyle = ss.headColor;
       ctx.fillRect(ss.x - 4.5, ss.y - 0.5, 9, 1);
       ctx.fillRect(ss.x - 0.5, ss.y - 4.5, 1, 9);
-      ctx.restore();
     }
 
-    // Update & render shed shooting-star sparkle bits
+    // Update & render shed pixel sparkle bits
     for (let i = sparkleBits.length - 1; i >= 0; i--) {
       const bit = sparkleBits[i];
-      bit.x += bit.vx;
-      bit.y += bit.vy;
-      bit.alpha -= bit.decay;
+      if (advance) {
+        bit.x += bit.vx;
+        bit.y += bit.vy;
+        bit.alpha -= bit.decay;
+      }
       if (bit.alpha <= 0) {
         sparkleBits.splice(i, 1);
         continue;
@@ -779,14 +819,15 @@
     }
     ctx.globalAlpha = 1;
 
-    // 4. Render Large Pure 3D-Rotating Wireframe Hypercube (Tesseract)
-    angleX += 0.0055;
-    angleY += 0.0082;
-    angleZ += 0.0032;
+    // 4. Render Large Pure 3D-Rotating Wireframe Hypercube (No shadowBlur for fast Chromebook GPU rendering)
+    if (advance) {
+      angleX += 0.0055;
+      angleY += 0.0082;
+      angleZ += 0.0032;
+    }
 
     const cx = width * 0.5;
     const cy = height * 0.5;
-    // Large responsive radius spanning prominently behind the main container
     const cubeRadius = Math.min(Math.max(Math.min(width, height) * 0.42, 230), 430);
 
     const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
@@ -798,22 +839,18 @@
       const vy = v.y * cubeRadius;
       const vz = v.z * cubeRadius;
 
-      // Rotate X
       const y1 = vy * cosX - vz * sinX;
       const z1 = vy * sinX + vz * cosX;
       const x1 = vx;
 
-      // Rotate Y
       const x2 = x1 * cosY + z1 * sinY;
       const z2 = -x1 * sinY + z1 * cosY;
       const y2 = y1;
 
-      // Rotate Z
       const x3 = x2 * cosZ - y2 * sinZ;
       const y3 = x2 * sinZ + y2 * cosZ;
       const z3 = z2;
 
-      // Clean 3D perspective projection
       const fov = cubeRadius * 3.1;
       const scale = fov / (fov + z3 + cubeRadius * 0.65);
 
@@ -826,84 +863,120 @@
       };
     });
 
-    // Sort edges back-to-front by average depth
-    const sortedEdges = tesseractEdges
-      .map((e) => {
-        const p1 = projected[e.a];
-        const p2 = projected[e.b];
-        return {
-          ...e,
-          p1,
-          p2,
-          avgZ: (p1.z + p2.z) * 0.5
-        };
-      })
-      .sort((a, b) => b.avgZ - a.avgZ);
-
-    ctx.save();
+    // Batch strokes by edge group (3 draw calls total instead of 32 separate strokes + shadowBlur passes)
     ctx.lineCap = 'round';
 
-    for (let i = 0; i < sortedEdges.length; i++) {
-      const { p1, p2, type, avgZ } = sortedEdges[i];
-      // Depth factor: closer edges glow brighter
-      const depthNorm = Math.max(0.25, Math.min(1, 0.68 - avgZ / (cubeRadius * 2.6)));
-
-      if (type === 'outer') {
-        ctx.strokeStyle = PALETTE.lime;
-        ctx.shadowColor = 'rgba(200, 255, 102, 0.55)';
-        ctx.shadowBlur = 10 * depthNorm;
-        ctx.lineWidth = 1.1 + depthNorm * 0.9;
-        ctx.globalAlpha = 0.28 + depthNorm * 0.42;
-      } else if (type === 'inner') {
-        ctx.strokeStyle = PALETTE.magenta;
-        ctx.shadowColor = 'rgba(255, 46, 126, 0.6)';
-        ctx.shadowBlur = 10 * depthNorm;
-        ctx.lineWidth = 1.1 + depthNorm * 0.9;
-        ctx.globalAlpha = 0.30 + depthNorm * 0.45;
-      } else {
-        ctx.strokeStyle = PALETTE.lavender;
-        ctx.shadowColor = 'rgba(138, 92, 246, 0.55)';
-        ctx.shadowBlur = 8 * depthNorm;
-        ctx.lineWidth = 0.9 + depthNorm * 0.65;
-        ctx.globalAlpha = 0.24 + depthNorm * 0.38;
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(p1.x, p1.y);
-      ctx.lineTo(p2.x, p2.y);
-      ctx.stroke();
+    // Lavender cross-struts
+    ctx.strokeStyle = PALETTE.lavender;
+    ctx.lineWidth = 1.25;
+    ctx.globalAlpha = 0.48;
+    ctx.beginPath();
+    for (let i = 0; i < tesseractEdges.length; i++) {
+      const e = tesseractEdges[i];
+      if (e.type !== 'strut') continue;
+      ctx.moveTo(projected[e.a].x, projected[e.a].y);
+      ctx.lineTo(projected[e.b].x, projected[e.b].y);
     }
+    ctx.stroke();
 
-    // Glowing vertex nodes at all 16 corners
+    // Outer #c8ff66 acid-lime cube
+    ctx.strokeStyle = PALETTE.lime;
+    ctx.lineWidth = 1.65;
+    ctx.globalAlpha = 0.62;
+    ctx.beginPath();
+    for (let i = 0; i < tesseractEdges.length; i++) {
+      const e = tesseractEdges[i];
+      if (e.type !== 'outer') continue;
+      ctx.moveTo(projected[e.a].x, projected[e.a].y);
+      ctx.lineTo(projected[e.b].x, projected[e.b].y);
+    }
+    ctx.stroke();
+
+    // Inner #FF2E7E hot-magenta cube
+    ctx.strokeStyle = PALETTE.magenta;
+    ctx.lineWidth = 1.65;
+    ctx.globalAlpha = 0.68;
+    ctx.beginPath();
+    for (let i = 0; i < tesseractEdges.length; i++) {
+      const e = tesseractEdges[i];
+      if (e.type !== 'inner') continue;
+      ctx.moveTo(projected[e.a].x, projected[e.a].y);
+      ctx.lineTo(projected[e.b].x, projected[e.b].y);
+    }
+    ctx.stroke();
+
+    // Fast crisp vertex nodes at all 16 corners
     for (let i = 0; i < projected.length; i++) {
       const p = projected[i];
-      const depthNorm = Math.max(0.3, Math.min(1, 0.68 - p.z / (cubeRadius * 2.6)));
-      const nodeColor = p.group === 'outer' ? PALETTE.lime : PALETTE.magenta;
-      const r = (p.group === 'outer' ? 2.4 : 2.1) * p.scale;
+      const isOuter = p.group === 'outer';
+      const r = (isOuter ? 2.6 : 2.3) * p.scale;
 
-      ctx.globalAlpha = 0.45 + depthNorm * 0.5;
-      ctx.shadowColor = nodeColor;
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = nodeColor;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = isOuter ? PALETTE.lime : PALETTE.magenta;
+      ctx.fillRect(p.x - r, p.y - r, r * 2, r * 2);
 
-      // White pinpoint center
-      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r * 0.42, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(p.x - r * 0.4, p.y - r * 0.4, r * 0.8, r * 0.8);
     }
 
-    ctx.restore();
     ctx.globalAlpha = 1;
-
-    requestAnimationFrame(render);
   }
 
-  requestAnimationFrame(render);
+  function loop() {
+    if (document.hidden) {
+      animFrameId = null;
+      return;
+    }
+    drawFrame(true);
+    animFrameId = requestAnimationFrame(loop);
+  }
+
+  function startAnimation() {
+    if (prefersReducedMotion) {
+      drawFrame(false);
+      return;
+    }
+    if (!animFrameId && !document.hidden) {
+      animFrameId = requestAnimationFrame(loop);
+    }
+    if (!spawnIntervalId) {
+      spawnIntervalId = setInterval(() => {
+        if (document.hidden) return;
+        spawnShootingStar(false);
+        if (Math.random() < 0.42) {
+          setTimeout(() => spawnShootingStar(false), 200 + Math.random() * 300);
+        }
+      }, 950);
+    }
+  }
+
+  function stopAnimation() {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+    if (spawnIntervalId) {
+      clearInterval(spawnIntervalId);
+      spawnIntervalId = null;
+    }
+  }
+
+  // Pause animation completely when tab is switched or minimized
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      stopAnimation();
+    } else {
+      startAnimation();
+    }
+  });
+
+  if (!prefersReducedMotion) {
+    for (let i = 0; i < 3; i++) {
+      spawnShootingStar(true);
+    }
+  }
+  startAnimation();
 </script>
 
 </body>
