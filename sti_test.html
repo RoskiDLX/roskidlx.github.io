@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2019 Subaru STI — Loaded Model</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0a0618; font-family: system-ui, sans-serif; }
+  .sti-box { width: 480px; height: 320px; background: radial-gradient(circle at 50% 60%, #1a1040 0%, #0a0618 75%); border: 1px solid rgba(163, 255, 18, 0.25); border-radius: 16px; box-shadow: 0 0 40px rgba(163,255,18,0.08), inset 0 0 60px rgba(163,255,18,0.04); overflow: hidden; position: relative; cursor: grab; }
+  .sti-box:active { cursor: grabbing; }
+  .sti-box canvas { display: block; width: 100% !important; height: 100% !important; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(163,255,18,0.6); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; pointer-events: none; transition: opacity 0.5s; }
+  .loading.hidden { opacity: 0; }
+  .label { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: rgba(163,255,18,0.55); font-size: 10px; letter-spacing: 3px; text-transform: uppercase; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="sti-box" id="stiBox">
+  <div class="loading" id="loading">Loading Model…</div>
+  <div class="label">2019 Subaru WRX STI</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function () {
+  const container = document.getElementById('stiBox');
+  const loading = document.getElementById('loading');
+  const W = 480, H = 320;
+
+  const DARK_INDIGO  = 0x1a1040;
+  const LIGHT_INDIGO = 0x6a5acd;
+  const CHERRY       = 0xff1ead;
+  const ACID         = 0xa3ff12;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 100);
+  camera.position.set(3.2, 1.7, 3.6);
+  camera.lookAt(0, 0.5, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(W, H);
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.0);
+  key.position.set(4, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(LIGHT_INDIGO, 0.8);
+  rim.position.set(-4, 2, -3); scene.add(rim);
+
+  const car = new THREE.Group();
+  scene.add(car);
+
+  // 你的风格材质
+  const wireMat = new THREE.LineBasicMaterial({ color: ACID, transparent: true, opacity: 0.85 });
+  wireMat.depthWrite = false;
+  const cherryMat = new THREE.LineBasicMaterial({ color: CHERRY, transparent: true, opacity: 0.95 });
+  cherryMat.depthWrite = false;
+  const glassMat = new THREE.MeshPhongMaterial({ color: LIGHT_INDIGO, emissive: 0x1a1040, transparent: true, opacity: 0.28, shininess: 90, depthWrite: false, side: THREE.DoubleSide });
+
+  // 加载模型 —— 替换为你的 .glb 文件路径
+  const MODEL_PATH = 'sti.glb'; // ← 改这里
+
+      
+
+  const loader = new THREE.GLTFLoader();
+  loader.load(MODEL_PATH, (gltf) => {
+    const model = gltf.scene;
+
+    // 自动缩放居中
+    const box = new THREE.Box3().setFromObject(model);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z);
+    const scale = 4.6 / maxDim; // 缩放到约 4.6 单位（接近真实车长比例）
+    model.scale.setScalar(scale);
+    model.position.sub(center.multiplyScalar(scale));
+    model.position.y += size.y * scale * 0.35; // 略微抬高，让车轮着地感更好
+
+    // 遍历模型，应用你的风格
+    model.traverse((child) => {
+      if (!child.isMesh) return;
+
+      // 车窗/玻璃 → 半透明 light indigo
+      if (child.material && /glass|window|windshield/i.test(child.material.name || '')) {
+        child.material = glassMat;
+        return;
+      }
+
+      // 车身 → 透明 + 酸性绿线框
+      child.material = new THREE.MeshPhongMaterial({
+        color: DARK_INDIGO, emissive: 0x0a0620,
+        transparent: true, opacity: 0.45,
+        shininess: 50, specular: LIGHT_INDIGO,
+        depthWrite: false
+      });
+
+      // 线框叠加
+      const wire = new THREE.LineSegments(
+        new THREE.WireframeGeometry(child.geometry),
+        wireMat
+      );
+      wire.position.copy(child.position);
+      wire.rotation.copy(child.rotation);
+      wire.scale.copy(child.scale);
+      child.parent.add(wire);
+    });
+
+    car.add(model);
+    loading.classList.add('hidden');
+  }, undefined, (err) => {
+    console.error(err);
+    loading.textContent = 'Model load failed';
+  });
+
+  // 拖拽旋转
+  let isDragging = false, prevX = 0, prevY = 0;
+  let targetRotY = 0, targetRotX = 0, velY = 0, velX = 0;
+
+  container.addEventListener('pointerdown', (e) => {
+    isDragging = true; prevX = e.clientX; prevY = e.clientY;
+    velY = 0; velX = 0; container.setPointerCapture(e.pointerId);
+  });
+  container.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - prevX, dy = e.clientY - prevY;
+    prevX = e.clientX; prevY = e.clientY;
+    const sens = 0.008;
+    targetRotY += dx * sens; targetRotX += dy * sens;
+    targetRotX = Math.max(-0.15, Math.min(0.7, targetRotX));
+    velY = dx * sens; velX = dy * sens;
+  });
+  container.addEventListener('pointerup', (e) => {
+    isDragging = false;
+    try { container.releasePointerCapture(e.pointerId); } catch(_) {}
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    if (!isDragging) {
+      targetRotY += 0.003 + velY;
+      targetRotX += velX;
+      velY *= 0.94; velX *= 0.94;
+      targetRotX *= 0.97;
+    }
+    car.rotation.y += (targetRotY - car.rotation.y) * 0.12;
+    car.rotation.x += (targetRotX - car.rotation.x) * 0.12;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
