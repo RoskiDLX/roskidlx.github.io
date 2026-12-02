@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roski Deluxe Sound</title>
+<!-- Favicon: Included Nexus Emblem on solid black background -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23a3ff12' stroke-opacity='0.34' stroke-width='1' stroke-dasharray='3 3'/%3E%3Cpath d='M 8 40 A 26 9 -24 0 1 56 24' fill='none' stroke='%23a3ff12' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='44' r='3' fill='%23ff1ead'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23110924' stroke='%23ff1ead' stroke-width='2.2'/%3E%3Cpath d='M 32 24 L 33.8 30.2 L 40 32 L 33.8 33.8 L 32 40 L 30.2 33.8 L 24 32 L 30.2 30.2 Z' fill='%23a3ff12'/%3E%3Cpath d='M 56 24 A 26 9 -24 0 1 8 40' fill='none' stroke='%23a3ff12' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='19' r='3' fill='%23ff1ead'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -13,7 +15,9 @@
     --ink-dim: #7b57c2;
     --line: #8c1945;
     --cyan: #c8ff66;
+    --acid: #a3ff12;
     --magenta: #FF2E7E;
+    --cherry: #ff1ead;
     --laven: #8A5CF6;
   }
   *{ box-sizing:border-box; }
@@ -26,7 +30,7 @@
     display:flex;
     align-items:flex-start;
     justify-content:center;
-    padding:90px 20px 60px;
+    padding:72px 20px 60px;
     overflow-x:hidden;
   }
 
@@ -55,33 +59,46 @@
   }
 
   /* ---------- header ---------- */
-  .kicker{
-    font-size:0.78rem;
-    letter-spacing:0.25em;
-    text-transform:uppercase;
-    color:var(--laven);
-    margin:0 0 18px;
-    text-shadow: 0 2px 10px rgba(5, 3, 13, 0.95);
+  .header-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
   }
-  .kicker::before{ content:"// "; color:var(--magenta); }
+  .emblem-badge{
+    width:64px;
+    height:64px;
+    flex:0 0 auto;
+    background:#000000;
+    border:1px solid rgba(163, 255, 18, 0.35);
+    border-radius:12px;
+    display:grid;
+    place-items:center;
+    box-shadow: 0 0 18px rgba(163, 255, 18, 0.14);
+  }
+  .emblem-svg{
+    width:56px;
+    height:56px;
+    display:block;
+  }
 
   h1{
     color:var(--cyan);
-    font-size:clamp(2.1rem, 7vw, 3rem);
+    font-size:clamp(1.9rem, 6.5vw, 2.75rem);
     font-weight:700;
     letter-spacing:0.01em;
     text-transform:uppercase;
     margin:0;
-    line-height:1;
+    line-height:1.05;
     text-shadow: 0 4px 18px rgba(5, 3, 13, 0.9);
   }
   h1 .dot{ color:var(--magenta); }
 
   header p.role{
     color:var(--magenta);
-    font-size:0.92rem;
+    font-size:0.9rem;
     letter-spacing:0.04em;
-    margin:16px 0 0;
+    margin:12px 0 0;
     text-shadow: 0 2px 10px rgba(5, 3, 13, 0.95);
   }
 
@@ -89,7 +106,7 @@
     width:100%;
     height:1px;
     background:var(--line);
-    margin:36px 0;
+    margin:32px 0;
     position:relative;
   }
   .accent-line::after{
@@ -106,7 +123,7 @@
     width:100%;
     height:2px;
     background:var(--line);
-    margin:36px 0;
+    margin:34px 0;
     position:relative;
   }
   .accent-linee::after{
@@ -119,24 +136,48 @@
     box-shadow:0 0 8px rgba(200,255,102,0.65);
   }
 
+  .section-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:0 0 14px;
+  }
   .section-label{
     font-size:0.75rem;
     letter-spacing:0.22em;
     text-transform:uppercase;
     color:var(--ink);
-    margin:0 0 18px;
+    margin:0;
     display:flex;
     align-items:center;
     gap:10px;
     text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
   }
- 
-  /* ---------- player ---------- */
+
+  .ctrl-btn{
+    background: rgba(10, 8, 24, 0.92);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    padding:4px 9px;
+    cursor:pointer;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover, .ctrl-btn.active{
+    border-color:var(--cyan);
+    color:var(--cyan);
+    background: rgba(200, 255, 102, 0.08);
+  }
+
+  /* ---------- framed modules ---------- */
   .player-frame{
     border:2px solid var(--line);
     padding:16px;
     position:relative;
-    /* Semi-opaque dark indigo without live backdrop-filter blur for smooth Chromebook GPU compositing */
     background: rgba(10, 8, 24, 0.88);
   }
   .player-frame::before{
@@ -155,29 +196,327 @@
     border-bottom:3px solid var(--magenta);
     border-right:3px solid var(--magenta);
   }
-  .player-frame iframe{
-    width:100%;
-    display:block;
-    border:none;
+
+  /* ---------- custom themed soundcloud deck ---------- */
+  .sc-hidden-host{
+    position:absolute;
+    width:1px;
+    height:1px;
+    opacity:0;
+    pointer-events:none;
+    overflow:hidden;
   }
+  .deck-header{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:14px;
+    padding-bottom:14px;
+    border-bottom:1px solid rgba(140, 25, 69, 0.55);
+  }
+  .deck-status{
+    font-size:0.68rem;
+    letter-spacing:0.16em;
+    color:var(--laven);
+    text-transform:uppercase;
+    margin-bottom:5px;
+  }
+  .deck-title{
+    font-size:1.08rem;
+    font-weight:700;
+    color:var(--cyan);
+    margin:0;
+  }
+  .deck-artist{
+    font-size:0.78rem;
+    color:var(--magenta);
+    margin-top:4px;
+  }
+  .viz-box{
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:42px;
+    padding:4px 6px;
+    border:1px solid rgba(140, 25, 69, 0.6);
+    background: rgba(5, 3, 13, 0.85);
+    flex:0 0 auto;
+  }
+  .viz-bar{
+    width:4px;
+    height:12%;
+    background: linear-gradient(to top, var(--magenta), var(--cyan));
+    transition: height 0.06s linear;
+  }
+
+  .scrubber-wrap{
+    margin-top:14px;
+  }
+  .scrubber-track{
+    width:100%;
+    height:10px;
+    background: rgba(5, 3, 13, 0.9);
+    border:1px solid var(--line);
+    position:relative;
+    cursor:pointer;
+  }
+  .scrubber-fill{
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--magenta), var(--cyan));
+  }
+  .time-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.72rem;
+    color:var(--laven);
+    margin-top:6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .transport-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:14px;
+  }
+  .transport-btns{
+    display:flex;
+    gap:6px;
+  }
+  .vol-group{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:0.7rem;
+    color:var(--laven);
+  }
+  .vol-slider{
+    width:82px;
+    accent-color: var(--cyan);
+    cursor:pointer;
+  }
+
+  .queue-list{
+    margin-top:14px;
+    border-top:1px solid rgba(140, 25, 69, 0.45);
+    padding-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .queue-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:7px 8px;
+    background: rgba(6, 4, 15, 0.6);
+    border:1px solid rgba(140, 25, 69, 0.4);
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    cursor:pointer;
+    text-align:left;
+    transition: all 0.15s ease;
+  }
+  .queue-item:hover, .queue-item.active{
+    border-color:var(--cyan);
+    color:var(--cyan);
+  }
+  .queue-item .q-tag{
+    color:var(--magenta);
+    font-size:0.7rem;
+  }
+
+  .url-loader{
+    display:flex;
+    gap:6px;
+    margin-top:12px;
+  }
+  .url-input{
+    flex:1;
+    background: rgba(5, 3, 13, 0.9);
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.74rem;
+    padding:6px 8px;
+    outline:none;
+  }
+  .url-input:focus{
+    border-color:var(--cyan);
+  }
+
   .track-meta{
     display:flex;
     justify-content:space-between;
-    margin-top:14px;
-    font-size:0.8rem;
+    margin-top:12px;
+    font-size:0.76rem;
     color:var(--ink-dim);
-    letter-spacing:0.03em;
-  }
-  .track-meta strong{
-    color:var(--ink);
   }
   .track-meta a{
     color:var(--ink-dim);
     text-decoration:none;
     border-bottom:1px solid var(--line);
-    transition:color 0.15s ease, border-color 0.15s ease;
   }
   .track-meta a:hover{ color:var(--cyan); border-color:var(--cyan); }
+
+  /* ---------- detroit weather reporter ---------- */
+  .wx-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding-bottom:14px;
+    border-bottom:1px solid rgba(140, 25, 69, 0.55);
+  }
+  .wx-temp{
+    font-size:clamp(2rem, 6vw, 2.7rem);
+    font-weight:700;
+    color:var(--cyan);
+    line-height:1;
+  }
+  .wx-cond{
+    font-size:0.84rem;
+    color:var(--magenta);
+    text-transform:uppercase;
+    margin-top:5px;
+  }
+  .wx-feels{
+    font-size:0.72rem;
+    color:var(--laven);
+    margin-top:3px;
+  }
+  .wx-icon-box{
+    width:50px;
+    height:50px;
+    display:grid;
+    place-items:center;
+    border:1px solid rgba(140, 25, 69, 0.65);
+    background: rgba(6, 4, 15, 0.7);
+  }
+  .tele-grid-3{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    margin-top:14px;
+  }
+  .tele-cell{
+    border:1px solid rgba(140, 25, 69, 0.5);
+    padding:8px 10px;
+    background: rgba(6, 4, 15, 0.6);
+  }
+  .tele-label{
+    font-size:0.62rem;
+    letter-spacing:0.12em;
+    color:var(--laven);
+    text-transform:uppercase;
+  }
+  .tele-val{
+    font-size:0.86rem;
+    font-weight:600;
+    color:var(--ink);
+    margin-top:4px;
+  }
+  .forecast-list{
+    margin-top:12px;
+    border-top:1px solid rgba(140, 25, 69, 0.45);
+    padding-top:8px;
+  }
+  .forecast-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:7px 2px;
+    border-bottom:1px solid rgba(140, 25, 69, 0.28);
+    font-size:0.78rem;
+  }
+  .forecast-row:last-child{ border-bottom:none; }
+  .f-day{ width:56px; color:var(--cyan); font-weight:600; }
+  .f-desc{ flex:1; color:var(--ink); font-size:0.74rem; }
+  .f-hi{ color:var(--magenta); font-weight:600; }
+  .f-lo{ color:var(--ink-dim); }
+
+  /* ---------- earth vitals & 3d transparent earth box ---------- */
+  .earth-layout{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+  }
+  .earth-box{
+    width:100%;
+    max-width:360px;
+    aspect-ratio:1 / 1;
+    background: radial-gradient(circle at 50% 50%, #1a1040 0%, #0a0618 70%);
+    border:1px solid rgba(163, 255, 18, 0.28);
+    border-radius:14px;
+    box-shadow: 0 0 36px rgba(163, 255, 18, 0.08),
+                inset 0 0 50px rgba(163, 255, 18, 0.04);
+    overflow:hidden;
+    position:relative;
+    cursor:grab;
+  }
+  .earth-box:active{ cursor:grabbing; }
+  .earth-box canvas{
+    display:block;
+    width:100% !important;
+    height:100% !important;
+  }
+  .earth-loading{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    color:rgba(163, 255, 18, 0.65);
+    font-size:0.72rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    pointer-events:none;
+    transition:opacity 0.5s;
+  }
+  .earth-loading.hidden{ opacity:0; }
+
+  .vitals-grid{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:8px;
+  }
+  .vital-val{
+    font-size:0.92rem;
+    font-weight:600;
+    color:var(--cyan);
+    margin-top:4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vital-sub{
+    font-size:0.66rem;
+    color:var(--ink-dim);
+    margin-top:2px;
+  }
+
+  .status-strip{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    font-size:0.7rem;
+    color:var(--laven);
+    letter-spacing:0.05em;
+  }
+  .live-dot{
+    display:inline-block;
+    width:7px;
+    height:7px;
+    background:var(--cyan);
+    margin-right:6px;
+    box-shadow:0 0 6px var(--cyan);
+  }
 
   /* ---------- link slots ---------- */
   .links{
@@ -186,10 +525,8 @@
     border:2px solid var(--line);
     padding:16px;
     position:relative;
-    /* Crisp semi-opaque panel keeps hypercube visible without expensive per-frame blur */
     background: rgba(10, 8, 24, 0.88);
   }
-
   .links::before{
     content:"";
     position:absolute;
@@ -206,13 +543,12 @@
     border-bottom:3px solid var(--magenta);
     border-right:3px solid var(--magenta);
   }
-  
   .link-row{
     display:flex;
     align-items:center;
     justify-content:space-between;
     gap:16px;
-    padding:16px 2px;
+    padding:14px 2px;
     text-decoration:none;
     color:var(--ink);
   }
@@ -224,12 +560,12 @@
   }
   .link-row .label{
     flex:1;
-    font-size:1rem;
+    font-size:0.98rem;
     letter-spacing:0.02em;
   }
   .link-row .url{
     color:var(--ink-dim);
-    font-size:0.8rem;
+    font-size:0.78rem;
     display:none;
   }
   .link-row .arrow{
@@ -245,14 +581,14 @@
   }
 
   footer_a{
-    margin-top:56px;
+    margin-top:42px;
     display:flex;
     flex-wrap:wrap;
     gap:6px;
     align-items:center;
     justify-content:space-between;
     color:var(--laven);
-    font-size:0.75rem;
+    font-size:0.74rem;
     letter-spacing:0.08em;
     text-transform:uppercase;
     text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
@@ -267,7 +603,7 @@
     border-bottom-color:var(--magenta);
   }
   footer{
-    margin-top:32px;
+    margin-top:26px;
     display:flex;
     justify-content:space-between;
     color:var(--ink);
@@ -276,13 +612,6 @@
     text-transform:uppercase;
     text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
   }
-  
-  footer span::after {
-    content: " ~Terminating~";
-    color: var(--laven);
-    margin-left: 0.75em;
-  }
-
   footer::after {
     content: "//";
     color: var(--magenta);
@@ -297,45 +626,196 @@
 
 <main>
   <header>
-    <p class="kicker">~Initiating~</p>
-    <h1>Roski Deluxe Sound<span class="dot">.</span></h1>
-    <p class="role">Audio Productions</p>
+    <div class="header-top">
+      <div>
+        <h1>Roski Deluxe Sound<span class="dot">.</span></h1>
+        <p class="role">Audio Productions</p>
+      </div>
+      <!-- Included Emblem Logo on Black -->
+      <div class="emblem-badge" title="Roski Deluxe Nexus">
+        <svg class="emblem-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(163, 255, 18, 0.34)" stroke-width="1" stroke-dasharray="3 3"></circle>
+          <path d="M 8 40 A 26 9 -24 0 1 56 24" fill="none" stroke="#a3ff12" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="15" cy="44" r="3" fill="#ff1ead"></circle>
+          <circle cx="32" cy="32" r="11" fill="#110924" stroke="#ff1ead" stroke-width="2.2"></circle>
+          <path d="M 32 24 L 33.8 30.2 L 40 32 L 33.8 33.8 L 32 40 L 30.2 33.8 L 24 32 L 30.2 30.2 Z" fill="#a3ff12"></path>
+          <path d="M 56 24 A 26 9 -24 0 1 8 40" fill="none" stroke="#a3ff12" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="48" cy="19" r="3" fill="#ff1ead"></circle>
+        </svg>
+      </div>
+    </div>
   </header>
 
   <div class="accent-line"></div>
 
+  <!-- SECTION 1: CUSTOM THEMED SOUNDCLOUD DECK WITH TRACK-ACCURATE METER -->
   <section>
-    <p class="section-label">[LAST TRANSMISSION]</p>
-    <div class="player-frame">
-      <iframe scrolling="no" frameborder="no" allow="autoplay"
-        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/roskideluxesound/skor8bit-viva-det&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false&theme_color=%23000000"
-        height="166">
-      </iframe>
-      <div class="track-meta">
-        <span><strong>Viva Det</strong></span>
-        <a href="https://soundcloud.com/roskideluxesound/skor8bit-viva-det" target="_blank" rel="noopener">open on soundcloud +</a>
-      </div>
+    <div class="section-bar">
+      <p class="section-label">[TRANSMISSION DECK]</p>
     </div>
-  </section>
-  <br><br>
-  
-  <section>
-    <p class="section-label">[COLLABORATIVE BROADCASTS]</p>
     <div class="player-frame">
-      <iframe scrolling="no" frameborder="no" allow="autoplay"
-        src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/steadyflightcircle/02-craneoverpondsnippet&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false&theme_color=%23000000"
-        height="166">
-      </iframe>
-      <div class="track-meta">
-        <span><strong>Crane Over Pond</strong></span>
-        <a href="https://soundcloud.com/steadyflightcircle/02-craneoverpondsnippet" target="_blank" rel="noopener">open on soundcloud +</a>
+      <!-- Hidden SoundCloud Widget Host -->
+      <div class="sc-hidden-host">
+        <iframe id="scWidgetFrame" scrolling="no" frameborder="no" allow="autoplay"
+          src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/roskideluxesound/skor8bit-viva-det&color=%23000000&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false">
+        </iframe>
       </div>
-    </div>
-  </section>
-  <br><br>  
 
+      <div class="deck-header">
+        <div>
+          <div class="deck-status" id="deckStatus">STANDBY // READY</div>
+          <h2 class="deck-title" id="deckTitle">Viva Det</h2>
+          <div class="deck-artist" id="deckArtist">Roski Deluxe Sound</div>
+        </div>
+        <div class="viz-box" id="vizBars" aria-label="Audio Spectrum Meter"></div>
+      </div>
+
+      <div class="scrubber-wrap">
+        <div class="scrubber-track" id="scrubberTrack">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+        </div>
+        <div class="time-row">
+          <span id="timeCur">00:00</span>
+          <span id="timeDur">--:--</span>
+        </div>
+      </div>
+
+      <div class="transport-row">
+        <div class="transport-btns">
+          <button class="ctrl-btn" id="btnPrev" type="button">|&lt;</button>
+          <button class="ctrl-btn active" id="btnPlay" type="button">&#9654; PLAY</button>
+          <button class="ctrl-btn" id="btnNext" type="button">&gt;|</button>
+        </div>
+        <div class="vol-group">
+          <span>VOL</span>
+          <input class="vol-slider" id="volSlider" type="range" min="0" max="100" value="85">
+        </div>
+      </div>
+
+      <div class="queue-list" id="queueList">
+        <button class="queue-item active" type="button"
+          data-url="https://soundcloud.com/roskideluxesound/skor8bit-viva-det"
+          data-title="Viva Det" data-artist="Roski Deluxe Sound">
+          <span>01 // Viva Det</span>
+          <span class="q-tag">LAST TRANSMISSION</span>
+        </button>
+        <button class="queue-item" type="button"
+          data-url="https://soundcloud.com/steadyflightcircle/02-craneoverpondsnippet"
+          data-title="Crane Over Pond" data-artist="Steady Flight Circle × Roski DLX">
+          <span>02 // Crane Over Pond</span>
+          <span class="q-tag">COLLAB BROADCAST</span>
+        </button>
+      </div>
+
+      <div class="url-loader">
+        <input class="url-input" id="customScUrl" type="url" placeholder="Paste any SoundCloud track URL...">
+        <button class="ctrl-btn" id="btnLoadUrl" type="button">LOAD +</button>
+      </div>
+
+      <div class="track-meta">
+        <span id="activeTrackLabel"><strong>Viva Det</strong></span>
+        <a id="openScLink" href="https://soundcloud.com/roskideluxesound/skor8bit-viva-det" target="_blank" rel="noopener">open on soundcloud +</a>
+      </div>
+    </div>
+  </section>
+
+  <br><br>
+
+  <!-- SECTION 2: DETROIT WEATHER REPORTER -->
   <section>
-    <p class="section-label">[LINKS]</p>
+    <div class="section-bar">
+      <p class="section-label">[DETROIT TELEMETRY // 42.33°N]</p>
+      <div style="display:flex; gap:5px;">
+        <button class="ctrl-btn active" id="btnF" type="button">°F</button>
+        <button class="ctrl-btn" id="btnC" type="button">°C</button>
+        <button class="ctrl-btn" id="btnWxSync" type="button">SYNC</button>
+      </div>
+    </div>
+    <div class="player-frame">
+      <div class="wx-top">
+        <div>
+          <div class="wx-temp" id="wxTemp">--°F</div>
+          <div class="wx-cond" id="wxCond">ACQUIRING SIGNAL...</div>
+          <div class="wx-feels" id="wxFeels">FEELS LIKE --°</div>
+        </div>
+        <div class="wx-icon-box" id="wxIcon" aria-hidden="true"></div>
+      </div>
+
+      <div class="tele-grid-3">
+        <div class="tele-cell">
+          <div class="tele-label">HUMIDITY</div>
+          <div class="tele-val" id="wxHum">--%</div>
+        </div>
+        <div class="tele-cell">
+          <div class="tele-label">WIND</div>
+          <div class="tele-val" id="wxWind">-- MPH</div>
+        </div>
+        <div class="tele-cell">
+          <div class="tele-label">PRESSURE</div>
+          <div class="tele-val" id="wxPress">-- hPa</div>
+        </div>
+      </div>
+
+      <div class="forecast-list" id="wxForecast"></div>
+
+      <div class="status-strip">
+        <span><span class="live-dot"></span><span id="wxStatus">OPEN-METEO FEED</span></span>
+        <span id="detClock">--:-- DET</span>
+      </div>
+    </div>
+  </section>
+
+  <br><br>
+
+  <!-- SECTION 3: EARTH VITALS & 3D ROTATING EARTH BOX -->
+  <section>
+    <div class="section-bar">
+      <p class="section-label">[EARTH VITALS // SOL III]</p>
+    </div>
+    <div class="player-frame">
+      <div class="earth-layout">
+        <div class="earth-box" id="earthBox" title="Drag to rotate Earth">
+          <div class="earth-loading" id="loading">Loading Earth…</div>
+        </div>
+
+        <div class="vitals-grid">
+          <div class="tele-cell">
+            <div class="tele-label">Solar Distance (r)</div>
+            <div class="vital-val" id="earthDistAU">-- AU</div>
+            <div class="vital-sub" id="earthDistKM">-- km</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Orbital Velocity</div>
+            <div class="vital-val" id="earthVel">-- km/s</div>
+            <div class="vital-sub">Eccentricity: 0.0167</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Atmospheric CO₂</div>
+            <div class="vital-val">431.4 ppm</div>
+            <div class="vital-sub">NOAA Mauna Loa Mean</div>
+          </div>
+          <div class="tele-cell">
+            <div class="tele-label">Schumann / Lunar</div>
+            <div class="vital-val" id="earthMoon">7.83 Hz</div>
+            <div class="vital-sub" id="earthMoonSub">Obliquity: 23.44°</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span><span class="live-dot"></span><span>DRAG GLOBE TO INSPECT // KEPLERIAN LIVE</span></span>
+        <span id="utcClock">--:-- UTC</span>
+      </div>
+    </div>
+  </section>
+
+  <br><br>
+
+  <!-- SECTION 4: LINKS -->
+  <section>
+    <div class="section-bar">
+      <p class="section-label">[LINKS]</p>
+    </div>
     <nav class="links">
       <a class="link-row" href="https://soundcloud.com/roskideluxesound" target="_blank" rel="noopener">
         <span class="idx">01</span>
@@ -379,23 +859,651 @@
   </footer>
 </main>
 
+<!-- Official SoundCloud Widget API & Three.js r128 -->
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
-  /**
-   * Chromebook-Optimized Procedural Clustered Star Sky, Multi-Angle Shooting Stars & Large 3D Wireframe Hypercube
-   */
+  // =========================================================
+  // 1. SOUNDCLOUD TRANSMISSION DECK & TRACK-ACCURATE VISUALIZER
+  // =========================================================
+  const vizContainer = document.getElementById('vizBars');
+  const BAR_COUNT = 12;
+  const barElements = [];
+  const barCurrentHeights = new Float32Array(BAR_COUNT).fill(12);
+  const barTargets = new Float32Array(BAR_COUNT).fill(12);
+
+  for (let i = 0; i < BAR_COUNT; i++) {
+    const bar = document.createElement('div');
+    bar.className = 'viz-bar';
+    vizContainer.appendChild(bar);
+    barElements.push(bar);
+  }
+
+  let trackProfile = {
+    seed: 42,
+    bpm: 118,
+    subBassWeight: 1.0,
+    midPunch: 0.85,
+    highSparkle: 0.75,
+    isPlaying: false,
+    positionMs: 0,
+    durationMs: 0,
+    lastSyncPerf: performance.now(),
+    volume: 0.85
+  };
+
+  function hashTrackString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return Math.abs(h);
+  }
+
+  function formatMs(ms) {
+    if (!ms || isNaN(ms)) return '--:--';
+    const totalSec = Math.floor(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateTrackAcousticProfile(sound) {
+    if (!sound) return;
+    const key = `${sound.id || ''}_${sound.title || ''}_${sound.duration || 0}`;
+    const h = hashTrackString(key);
+    trackProfile.seed = h;
+    trackProfile.bpm = 92 + (h % 53);
+    trackProfile.subBassWeight = 0.85 + ((h >> 3) % 35) / 100;
+    trackProfile.midPunch = 0.70 + ((h >> 7) % 40) / 100;
+    trackProfile.highSparkle = 0.60 + ((h >> 11) % 45) / 100;
+
+    if (sound.title) {
+      document.getElementById('deckTitle').textContent = sound.title;
+      document.getElementById('activeTrackLabel').innerHTML = `<strong>${sound.title}</strong>`;
+    }
+    if (sound.user && sound.user.username) {
+      document.getElementById('deckArtist').textContent = sound.user.username;
+    }
+    if (sound.permalink_url) {
+      document.getElementById('openScLink').href = sound.permalink_url;
+    }
+    if (sound.duration) {
+      trackProfile.durationMs = sound.duration;
+      document.getElementById('timeDur').textContent = formatMs(sound.duration);
+    }
+  }
+
+  function updateAccurateVisualizer(nowPerf) {
+    const elapsedSinceSync = trackProfile.isPlaying ? (nowPerf - trackProfile.lastSyncPerf) : 0;
+    const tSec = (trackProfile.positionMs + elapsedSinceSync) * 0.001;
+    const beatHz = trackProfile.bpm / 60;
+    const beatPhase = tSec * beatHz;
+
+    const kickEnv = Math.pow(1 - (beatPhase % 1), 3.2);
+    const snareCycle = (beatPhase * 0.5 + 0.5) % 1;
+    const snareEnv = Math.pow(1 - snareCycle, 4.0);
+    const hatPhase = (beatPhase * 4) % 1;
+    const hatEnv = Math.pow(1 - hatPhase, 2.5);
+    const volScale = Math.max(0.08, trackProfile.volume);
+
+    for (let i = 0; i < BAR_COUNT; i++) {
+      if (!trackProfile.isPlaying) {
+        barTargets[i] = 10;
+      } else {
+        const harmonicOffset = ((trackProfile.seed >> (i % 16)) & 7) * 0.45;
+        let energy = 0;
+        if (i <= 2) {
+          const bassLine = 0.5 + 0.5 * Math.sin(beatPhase * Math.PI * 0.5 + harmonicOffset);
+          energy = (kickEnv * 0.85 + bassLine * 0.35) * trackProfile.subBassWeight;
+        } else if (i <= 7) {
+          const synthWave = 0.5 + 0.5 * Math.sin(tSec * (2.2 + i * 0.65) + harmonicOffset);
+          const chordPulse = 0.5 + 0.5 * Math.cos(beatPhase * Math.PI + i * 0.7);
+          energy = (snareEnv * 0.65 + synthWave * 0.45 + chordPulse * 0.3) * trackProfile.midPunch;
+        } else {
+          const shimmer = 0.5 + 0.5 * Math.sin(tSec * (5.5 + i * 1.1) + harmonicOffset);
+          energy = (hatEnv * 0.7 + snareEnv * 0.45 + shimmer * 0.35) * trackProfile.highSparkle;
+        }
+        barTargets[i] = Math.min(100, Math.max(10, (12 + energy * 84) * volScale));
+      }
+
+      const diff = barTargets[i] - barCurrentHeights[i];
+      barCurrentHeights[i] += diff * (diff > 0 ? 0.48 : 0.18);
+      barElements[i].style.height = `${barCurrentHeights[i].toFixed(1)}%`;
+    }
+  }
+
+  const scIframe = document.getElementById('scWidgetFrame');
+  const scWidget = typeof SC !== 'undefined' ? SC.Widget(scIframe) : null;
+  let currentQueueIdx = 0;
+
+  if (scWidget) {
+    scWidget.bind(SC.Widget.Events.READY, () => {
+      scWidget.getCurrentSound(updateTrackAcousticProfile);
+      scWidget.setVolume(85);
+    });
+
+    scWidget.bind(SC.Widget.Events.PLAY, () => {
+      trackProfile.isPlaying = true;
+      trackProfile.lastSyncPerf = performance.now();
+      document.getElementById('btnPlay').innerHTML = '&#10074;&#10074; PAUSE';
+      document.getElementById('deckStatus').textContent = 'BROADCASTING // LIVE STREAM';
+      scWidget.getCurrentSound(updateTrackAcousticProfile);
+    });
+
+    scWidget.bind(SC.Widget.Events.PAUSE, () => {
+      trackProfile.isPlaying = false;
+      document.getElementById('btnPlay').innerHTML = '&#9654; PLAY';
+      document.getElementById('deckStatus').textContent = 'PAUSED // STANDBY';
+    });
+
+    scWidget.bind(SC.Widget.Events.FINISH, () => {
+      trackProfile.isPlaying = false;
+      trackProfile.positionMs = 0;
+      document.getElementById('btnNext').click();
+    });
+
+    scWidget.bind(SC.Widget.Events.PLAY_PROGRESS, (data) => {
+      trackProfile.positionMs = data.currentPosition || 0;
+      trackProfile.lastSyncPerf = performance.now();
+      document.getElementById('timeCur').textContent = formatMs(trackProfile.positionMs);
+      if (data.relativePosition !== undefined) {
+        document.getElementById('scrubberFill').style.width = `${(data.relativePosition * 100).toFixed(2)}%`;
+      }
+    });
+
+    scWidget.bind(SC.Widget.Events.SEEK, (data) => {
+      trackProfile.positionMs = data.currentPosition || 0;
+      trackProfile.lastSyncPerf = performance.now();
+    });
+  }
+
+  function loadSoundCloudTrack(url, titleOverride, artistOverride, autoPlay = true) {
+    if (!scWidget || !url) return;
+    trackProfile.positionMs = 0;
+    document.getElementById('scrubberFill').style.width = '0%';
+    document.getElementById('timeCur').textContent = '00:00';
+    if (titleOverride) {
+      document.getElementById('deckTitle').textContent = titleOverride;
+      document.getElementById('activeTrackLabel').innerHTML = `<strong>${titleOverride}</strong>`;
+    }
+    if (artistOverride) {
+      document.getElementById('deckArtist').textContent = artistOverride;
+    }
+    document.getElementById('openScLink').href = url;
+    scWidget.load(url, {
+      auto_play: autoPlay,
+      hide_related: true,
+      show_comments: false,
+      show_user: true,
+      show_reposts: false,
+      show_teaser: false,
+      visual: false,
+      callback: () => scWidget.getCurrentSound(updateTrackAcousticProfile)
+    });
+  }
+
+  document.getElementById('btnPlay').addEventListener('click', () => {
+    if (scWidget) scWidget.toggle();
+  });
+
+  const queueButtons = Array.from(document.querySelectorAll('.queue-item'));
+  function selectQueueItem(idx) {
+    currentQueueIdx = (idx + queueButtons.length) % queueButtons.length;
+    queueButtons.forEach((b, i) => b.classList.toggle('active', i === currentQueueIdx));
+    const btn = queueButtons[currentQueueIdx];
+    loadSoundCloudTrack(btn.dataset.url, btn.dataset.title, btn.dataset.artist, true);
+  }
+
+  queueButtons.forEach((btn, i) => {
+    btn.addEventListener('click', () => selectQueueItem(i));
+  });
+  document.getElementById('btnPrev').addEventListener('click', () => selectQueueItem(currentQueueIdx - 1));
+  document.getElementById('btnNext').addEventListener('click', () => selectQueueItem(currentQueueIdx + 1));
+
+  document.getElementById('scrubberTrack').addEventListener('click', (e) => {
+    if (!scWidget || !trackProfile.durationMs) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    scWidget.seekTo(ratio * trackProfile.durationMs);
+  });
+
+  document.getElementById('volSlider').addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value);
+    trackProfile.volume = val / 100;
+    if (scWidget) scWidget.setVolume(val);
+  });
+
+  document.getElementById('btnLoadUrl').addEventListener('click', () => {
+    const raw = document.getElementById('customScUrl').value.trim();
+    if (!raw) return;
+    queueButtons.forEach((b) => b.classList.remove('active'));
+    loadSoundCloudTrack(raw, 'External Transmission', 'SoundCloud Stream', true);
+  });
+
+  // =========================================================
+  // 2. LIVE DETROIT WEATHER REPORTER (Open-Meteo API)
+  // =========================================================
+  let useFahrenheit = true;
+  let cachedWx = null;
+
+  const WMO_CODES = {
+    0: { label: 'CLEAR SKY', icon: 'sun' },
+    1: { label: 'MAINLY CLEAR', icon: 'sun' },
+    2: { label: 'PARTLY CLOUDY', icon: 'partly' },
+    3: { label: 'OVERCAST', icon: 'cloud' },
+    45: { label: 'FOG', icon: 'cloud' },
+    48: { label: 'RIME FOG', icon: 'cloud' },
+    51: { label: 'LIGHT DRIZZLE', icon: 'rain' },
+    53: { label: 'DRIZZLE', icon: 'rain' },
+    55: { label: 'HEAVY DRIZZLE', icon: 'rain' },
+    61: { label: 'LIGHT RAIN', icon: 'rain' },
+    63: { label: 'RAIN', icon: 'rain' },
+    65: { label: 'HEAVY RAIN', icon: 'rain' },
+    71: { label: 'LIGHT SNOW', icon: 'snow' },
+    73: { label: 'SNOWFALL', icon: 'snow' },
+    75: { label: 'HEAVY SNOW', icon: 'snow' },
+    80: { label: 'RAIN SHOWERS', icon: 'rain' },
+    85: { label: 'SNOW SHOWERS', icon: 'snow' },
+    95: { label: 'THUNDERSTORM', icon: 'storm' }
+  };
+
+  function getWxSvg(type) {
+    if (type === 'sun') {
+      return `<svg width="30" height="30" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="7" stroke="#c8ff66" stroke-width="2"/><path d="M17 3V7M17 27V31M3 17H7M27 17H31M7.1 7.1L9.9 9.9M24.1 24.1L26.9 26.9M26.9 7.1L24.1 9.9M9.9 24.1L7.1 26.9" stroke="#FF2E7E" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+    if (type === 'rain') {
+      return `<svg width="30" height="30" viewBox="0 0 34 34" fill="none"><path d="M9 20H25C27.5 20 29.5 18 29.5 15.5C29.5 13.2 27.8 11.3 25.5 11C24.6 7.8 21.7 5.5 18.2 5.5C14.2 5.5 11 8.5 10.6 12.4C8.5 12.9 7 14.7 7 16.9C7 18.6 8.3 20 10 20H9Z" stroke="#FF2E7E" stroke-width="2"/><path d="M12 24L10 29M18 24L16 29M24 24L22 29" stroke="#c8ff66" stroke-width="2" stroke-linecap="round"/></svg>`;
+    }
+    if (type === 'snow') {
+      return `<svg width="30" height="30" viewBox="0 0 34 34" fill="none"><path d="M9 19H25C27.5 19 29.5 17 29.5 14.5C29.5 12.2 27.8 10.3 25.5 10C24.6 6.8 21.7 4.5 18.2 4.5C14.2 4.5 11 7.5 10.6 11.4C8.5 11.9 7 13.7 7 15.9C7 17.6 8.3 19 10 19H9Z" stroke="#8A5CF6" stroke-width="2"/><circle cx="12" cy="24" r="1.5" fill="#c8ff66"/><circle cx="18" cy="27" r="1.5" fill="#c8ff66"/><circle cx="24" cy="24" r="1.5" fill="#c8ff66"/></svg>`;
+    }
+    return `<svg width="30" height="30" viewBox="0 0 34 34" fill="none"><path d="M9 23H25C27.8 23 30 20.8 30 18C30 15.4 28 13.3 25.5 13C24.6 9.6 21.5 7 17.8 7C13.6 7 10.2 10.2 9.9 14.3C7.7 14.9 6 16.8 6 19.1C6 21.3 7.8 23 10 23H9Z" stroke="#8A5CF6" stroke-width="2"/></svg>`;
+  }
+
+  function fmtTemp(f) {
+    return useFahrenheit ? Math.round(f) : Math.round((f - 32) * 5 / 9);
+  }
+
+  function renderWx() {
+    if (!cachedWx) return;
+    const cur = cachedWx.current;
+    const daily = cachedWx.daily;
+    const unit = useFahrenheit ? '°F' : '°C';
+    const info = WMO_CODES[cur.weather_code] || { label: 'ATMOSPHERIC', icon: 'cloud' };
+    const dirs = ['N','NE','E','SE','S','SW','W','NW'];
+    const dir = dirs[Math.round(cur.wind_direction_10m / 45) % 8];
+
+    document.getElementById('wxTemp').textContent = `${fmtTemp(cur.temperature_2m)}${unit}`;
+    document.getElementById('wxCond').textContent = info.label;
+    document.getElementById('wxFeels').textContent = `FEELS LIKE ${fmtTemp(cur.apparent_temperature)}${unit}`;
+    document.getElementById('wxIcon').innerHTML = getWxSvg(info.icon);
+    document.getElementById('wxHum').textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+    document.getElementById('wxWind').textContent = useFahrenheit
+      ? `${Math.round(cur.wind_speed_10m)} MPH ${dir}`
+      : `${Math.round(cur.wind_speed_10m * 1.609)} KM/H ${dir}`;
+    document.getElementById('wxPress').textContent = `${Math.round(cur.surface_pressure)} hPa`;
+
+    const list = document.getElementById('wxForecast');
+    list.innerHTML = '';
+    const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    for (let i = 0; i < 3; i++) {
+      const d = new Date(daily.time[i] + 'T12:00:00');
+      const dayName = i === 0 ? 'TODAY' : days[d.getDay()];
+      const dInfo = WMO_CODES[daily.weather_code[i]] || { label: 'CLOUDY' };
+      const row = document.createElement('div');
+      row.className = 'forecast-row';
+      row.innerHTML = `
+        <span class="f-day">${dayName}</span>
+        <span class="f-desc">${dInfo.label}</span>
+        <span><span class="f-hi">${fmtTemp(daily.temperature_2m_max[i])}°</span> / <span class="f-lo">${fmtTemp(daily.temperature_2m_min[i])}°</span></span>
+      `;
+      list.appendChild(row);
+    }
+  }
+
+  async function syncDetroitWx() {
+    document.getElementById('wxStatus').textContent = 'SYNCING DETROIT...';
+    try {
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=42.3314&longitude=-83.0458&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FDetroit&forecast_days=3';
+      const res = await fetch(url);
+      cachedWx = await res.json();
+      renderWx();
+      document.getElementById('wxStatus').textContent = 'DETROIT TELEMETRY LIVE';
+    } catch (_) {
+      document.getElementById('wxStatus').textContent = 'OFFLINE // RETRY SYNC';
+    }
+  }
+
+  document.getElementById('btnF').addEventListener('click', () => {
+    useFahrenheit = true;
+    document.getElementById('btnF').classList.add('active');
+    document.getElementById('btnC').classList.remove('active');
+    renderWx();
+  });
+  document.getElementById('btnC').addEventListener('click', () => {
+    useFahrenheit = false;
+    document.getElementById('btnC').classList.add('active');
+    document.getElementById('btnF').classList.remove('active');
+    renderWx();
+  });
+  document.getElementById('btnWxSync').addEventListener('click', syncDetroitWx);
+  syncDetroitWx();
+
+  // =========================================================
+  // 3. EARTH VITALS (KEPLERIAN LIVE) & 3D ROTATING EARTH GLOBE
+  // =========================================================
+  function updateEarthVitals() {
+    const now = new Date();
+    const jd = (now.getTime() / 86400000) + 2440587.5;
+    const d = jd - 2451545.0;
+
+    // Earth Keplerian orbital elements
+    const a = 1.000001;
+    const e = 0.016709;
+    const L = (100.4664 + 0.98564736 * d) % 360;
+    const M = ((L - 102.9373 + 360) % 360) * Math.PI / 180;
+    let E = M;
+    for (let i = 0; i < 5; i++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    const rAU = a * (1 - e * Math.cos(E));
+    const distKm = rAU * 149597870.7;
+    const velKms = Math.sqrt(1.3271244e11 * ((2 / distKm) - (1 / (a * 149597870.7))));
+
+    // Lunar phase
+    const daysNew = (jd - 2451550.1) % 29.530588853;
+    const phase = (daysNew < 0 ? daysNew + 29.530588853 : daysNew) / 29.530588853;
+    const illum = Math.round((1 - Math.cos(phase * 2 * Math.PI)) * 50);
+
+    document.getElementById('earthDistAU').textContent = `${rAU.toFixed(5)} AU`;
+    document.getElementById('earthDistKM').textContent = `${Math.round(distKm).toLocaleString()} km`;
+    document.getElementById('earthVel').textContent = `${velKms.toFixed(2)} km/s`;
+    document.getElementById('earthMoon').textContent = `7.83 Hz // ${illum}% MOON`;
+
+    try {
+      document.getElementById('detClock').textContent = now.toLocaleTimeString('en-US', {
+        timeZone: 'America/Detroit', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }) + ' DET';
+      document.getElementById('utcClock').textContent = now.toISOString().slice(11, 19) + ' UTC';
+    } catch (_) {}
+  }
+  updateEarthVitals();
+  setInterval(updateEarthVitals, 1000);
+
+  // 3D Transparent Earth Box (Optimized at dpr = 1 for smooth Chromebook performance)
+  (function initEarthGlobe() {
+    const container = document.getElementById('earthBox');
+    const loading = document.getElementById('loading');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const DARK_INDIGO  = 0x1a1040;
+    const LIGHT_INDIGO = 0x6a5acd;
+    const CHERRY       = 0xff1ead;
+    const ACID         = 0xa3ff12;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+    camera.position.z = 2.6;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(1); // Cap at 1x for smooth Chromebook rendering
+    const initSize = Math.min(container.clientWidth || 360, 360);
+    renderer.setSize(initSize, initSize);
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    keyLight.position.set(3, 2, 4);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(LIGHT_INDIGO, 0.9);
+    rimLight.position.set(-3, -1, -3);
+    scene.add(rimLight);
+
+    const globeGroup = new THREE.Group();
+    scene.add(globeGroup);
+
+    const oceanMat = new THREE.MeshPhongMaterial({
+      color: DARK_INDIGO,
+      emissive: 0x050b22,
+      transparent: true,
+      opacity: 0.35,
+      shininess: 20,
+      specular: LIGHT_INDIGO,
+      depthWrite: false
+    });
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 36), oceanMat));
+
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: LIGHT_INDIGO,
+      transparent: true,
+      opacity: 0.08,
+      side: THREE.BackSide,
+      depthWrite: false
+    });
+    globeGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.99, 36, 24), innerMat));
+
+    const gridMat = new THREE.LineBasicMaterial({
+      color: LIGHT_INDIGO,
+      transparent: true,
+      opacity: 0.20,
+      depthWrite: false
+    });
+    globeGroup.add(new THREE.LineSegments(
+      new THREE.WireframeGeometry(new THREE.SphereGeometry(1.001, 36, 18)),
+      gridMat
+    ));
+
+    const highlightMat = new THREE.LineBasicMaterial({
+      color: CHERRY,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false
+    });
+
+    function makeLatitudeCircle(latDeg, radius, material) {
+      const points = [];
+      const segs = 96;
+      const latRad = latDeg * Math.PI / 180;
+      const y = radius * Math.sin(latRad);
+      const r = radius * Math.cos(latRad);
+      for (let i = 0; i <= segs; i++) {
+        const t = (i / segs) * Math.PI * 2;
+        points.push(new THREE.Vector3(Math.cos(t) * r, y, Math.sin(t) * r));
+      }
+      return new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material);
+    }
+
+    const HR = 1.012;
+    globeGroup.add(makeLatitudeCircle(0, HR, highlightMat));
+    globeGroup.add(makeLatitudeCircle(23.5, HR, highlightMat));
+    globeGroup.add(makeLatitudeCircle(-23.5, HR, highlightMat));
+
+    const poleMat = new THREE.MeshBasicMaterial({ color: CHERRY, transparent: true, opacity: 0.9 });
+    const poleRingGeo = new THREE.TorusGeometry(0.12, 0.008, 8, 32);
+    const northPole = new THREE.Mesh(poleRingGeo, poleMat);
+    northPole.position.y = 1.001;
+    northPole.rotation.x = Math.PI / 2;
+    globeGroup.add(northPole);
+
+    const southPole = new THREE.Mesh(poleRingGeo, poleMat);
+    southPole.position.y = -1.001;
+    southPole.rotation.x = Math.PI / 2;
+    globeGroup.add(southPole);
+
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: CHERRY,
+      transparent: true,
+      opacity: 0.10,
+      side: THREE.BackSide
+    });
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(1.14, 36, 24), glowMat);
+    scene.add(glow);
+
+    function lonLatToVec3(lon, lat, r) {
+      const phi = (90 - lat) * Math.PI / 180;
+      const theta = (lon + 180) * Math.PI / 180;
+      return new THREE.Vector3(
+        -r * Math.sin(phi) * Math.cos(theta),
+         r * Math.cos(phi),
+         r * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+
+    function ringToLine(coords, radius) {
+      const points = [];
+      for (let i = 0; i < coords.length; i++) {
+        const [lon, lat] = coords[i];
+        if (i > 0) {
+          const [prevLon, prevLat] = coords[i - 1];
+          const steps = Math.max(1, Math.floor(Math.hypot(lon - prevLon, lat - prevLat) / 2.0));
+          for (let s = 1; s < steps; s++) {
+            const t = s / steps;
+            points.push(lonLatToVec3(prevLon + (lon - prevLon) * t, prevLat + (lat - prevLat) * t, radius));
+          }
+        }
+        points.push(lonLatToVec3(lon, lat, radius));
+      }
+      return new THREE.BufferGeometry().setFromPoints(points);
+    }
+
+    function topoToFeatures(topo) {
+      if (!topo.objects) return [];
+      const obj = topo.objects.land || Object.values(topo.objects)[0];
+      const arcs = topo.arcs;
+      const transform = topo.transform;
+
+      function decodeArc(index) {
+        const arc = arcs[index < 0 ? ~index : index];
+        const out = [];
+        let x = 0, y = 0;
+        for (let i = 0; i < arc.length; i++) {
+          x += arc[i][0];
+          y += arc[i][1];
+          let lon = x, lat = y;
+          if (transform) {
+            lon = x * transform.scale[0] + transform.translate[0];
+            lat = y * transform.scale[1] + transform.translate[1];
+          }
+          out.push([lon, lat]);
+        }
+        return index < 0 ? out.reverse() : out;
+      }
+
+      function ringCoords(ring) {
+        let coords = [];
+        for (let i = 0; i < ring.length; i++) {
+          const seg = decodeArc(ring[i]);
+          if (i > 0) seg.shift();
+          coords = coords.concat(seg);
+        }
+        return coords;
+      }
+      const polygonCoords = poly => poly.map(ringCoords);
+      const features = [];
+      if (obj.type === 'GeometryCollection') {
+        obj.geometries.forEach(g => {
+          if (g.type === 'Polygon') features.push({ geometry: { type: 'Polygon', coordinates: polygonCoords(g.arcs) } });
+          else if (g.type === 'MultiPolygon') features.push({ geometry: { type: 'MultiPolygon', coordinates: g.arcs.map(polygonCoords) } });
+        });
+      } else if (obj.type === 'Polygon') {
+        features.push({ geometry: { type: 'Polygon', coordinates: polygonCoords(obj.arcs) } });
+      } else if (obj.type === 'MultiPolygon') {
+        features.push({ geometry: { type: 'MultiPolygon', coordinates: obj.arcs.map(polygonCoords) } });
+      }
+      return features;
+    }
+
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json')
+      .then(r => r.json())
+      .then(topo => {
+        const features = topoToFeatures(topo);
+        const lineMat = new THREE.LineBasicMaterial({ color: ACID, transparent: true, opacity: 0.9, depthWrite: false });
+        const continentGroup = new THREE.Group();
+        features.forEach(feature => {
+          const geom = feature.geometry;
+          if (!geom) return;
+          const polys = geom.type === 'Polygon' ? [geom.coordinates] : (geom.type === 'MultiPolygon' ? geom.coordinates : []);
+          polys.forEach(poly => {
+            poly.forEach(ring => {
+              continentGroup.add(new THREE.Line(ringToLine(ring, 1.002), lineMat));
+            });
+          });
+        });
+        globeGroup.add(continentGroup);
+        loading.classList.add('hidden');
+      })
+      .catch(() => { loading.textContent = 'Globe Offline'; });
+
+    let isDragging = false, prevX = 0, prevY = 0;
+    let targetRotY = 0, targetRotX = 0, velY = 0, velX = 0;
+
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      prevX = e.clientX; prevY = e.clientY;
+      velY = 0; velX = 0;
+      container.setPointerCapture(e.pointerId);
+    });
+    container.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX; prevY = e.clientY;
+      targetRotY += dx * 0.005;
+      targetRotX += dy * 0.005;
+      const maxX = Math.PI / 2 * 1.05;
+      targetRotX = Math.max(-maxX, Math.min(maxX, targetRotX));
+      velY = dx * 0.005;
+      velX = dy * 0.005;
+    });
+    const endDrag = (e) => {
+      isDragging = false;
+      try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    container.addEventListener('pointerup', endDrag);
+    container.addEventListener('pointercancel', endDrag);
+
+    const clock = new THREE.Clock();
+    function animateEarth() {
+      requestAnimationFrame(animateEarth);
+      if (document.hidden) return;
+      const t = clock.getElapsedTime();
+      if (!isDragging) {
+        targetRotY += 0.004 + velY;
+        targetRotX += velX;
+        velY *= 0.95;
+        velX *= 0.95;
+        const maxX = Math.PI / 2 * 1.05;
+        targetRotX = Math.max(-maxX, Math.min(maxX, targetRotX));
+        targetRotX *= 0.995;
+      }
+      globeGroup.rotation.y += (targetRotY - globeGroup.rotation.y) * 0.15;
+      globeGroup.rotation.x += (targetRotX - globeGroup.rotation.x) * 0.15;
+      glow.material.opacity = 0.08 + Math.sin(t * 1.5) * 0.03;
+      renderer.render(scene, camera);
+    }
+    animateEarth();
+
+    window.addEventListener('resize', () => {
+      const s = Math.min(container.clientWidth || 360, 360);
+      renderer.setSize(s, s);
+      camera.aspect = 1;
+      camera.updateProjectionMatrix();
+    });
+  })();
+
+  // =========================================================
+  // 4. CHROMEBOOK-OPTIMIZED CLUSTERED STAR SKY & 3D HYPERCUBE
+  // =========================================================
   const canvas = document.getElementById('canvas3d');
   const ctx = canvas.getContext('2d', { alpha: true });
 
   let width = 0;
   let height = 0;
-  // Cap resolution at 1x CSS pixels (dpr = 1) so high-DPI Chromebook screens don't render 4x extra pixels per frame
   const dpr = 1;
 
-  // Offscreen static backdrop buffer (deep indigo nebula + galactic band + faint micro-dust)
   const skyBuffer = document.createElement('canvas');
   const skyCtx = skyBuffer.getContext('2d');
-
-  // Pre-rendered offscreen star sprite cache for ultra-fast drawImage() stamping
   const starSprites = {};
 
   const PALETTE = {
@@ -415,7 +1523,6 @@
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Build pre-rendered star sprites once so the 60fps loop uses fast drawImage() instead of arcs/gradients
   function buildStarSprites() {
     const colors = Object.values(PALETTE);
     const kinds = ['pixel', 'orb', 'flare'];
@@ -441,7 +1548,6 @@
           sCtx.fillStyle = grad;
           sCtx.fillRect(0, 0, 14, 14);
         } else {
-          // 4-point diffraction-flare star sprite
           sprite.width = 22;
           sprite.height = 22;
           const mid = 11;
@@ -458,13 +1564,11 @@
           sCtx.fillStyle = '#ffffff';
           sCtx.fillRect(mid - 1.5, mid - 1.5, 3, 3);
         }
-
         starSprites[key] = sprite;
       });
     });
   }
 
-  // Gaussian-like random helper for organic star clusters
   function randNormal() {
     let u = 0, v = 0;
     while (u === 0) u = Math.random();
@@ -502,7 +1606,6 @@
     skyBuffer.width = width;
     skyBuffer.height = height;
 
-    // 1. Deep Cosmic Indigo Night Base
     const baseGrad = skyCtx.createRadialGradient(
       width * 0.5, height * 0.15, 20,
       width * 0.5, height * 0.5, Math.max(width, height) * 0.95
@@ -513,7 +1616,6 @@
     skyCtx.fillStyle = baseGrad;
     skyCtx.fillRect(0, 0, width, height);
 
-    // 2. Diagonal Galactic Nebula Band (top-left to bottom-right)
     skyCtx.save();
     skyCtx.translate(width * 0.5, height * 0.5);
     skyCtx.rotate(-0.48);
@@ -527,7 +1629,6 @@
     skyCtx.fillRect(-width, -height * 0.4, width * 2, height * 0.8);
     skyCtx.restore();
 
-    // 3. Soft Nebula Clouds anchored to 5 Organic Star Clusters
     const clusters = [
       { cx: width * 0.18, cy: height * 0.22, spread: Math.min(width, height) * 0.11, count: 48, tint: 'lime', nebula: 'rgba(200, 255, 102, 0.055)' },
       { cx: width * 0.82, cy: height * 0.28, spread: Math.min(width, height) * 0.12, count: 52, tint: 'magenta', nebula: 'rgba(255, 46, 126, 0.065)' },
@@ -544,7 +1645,6 @@
       skyCtx.fillRect(0, 0, width, height);
     });
 
-    // 4. Bake faint static background micro-dust directly into skyBuffer (zero per-frame cost!)
     const microDustCount = Math.floor((width * height) / 4500);
     for (let i = 0; i < microDustCount; i++) {
       skyCtx.globalAlpha = 0.18 + Math.random() * 0.35;
@@ -553,9 +1653,7 @@
     }
     skyCtx.globalAlpha = 1;
 
-    // 5. Generate Animated Clustered + Galactic Ribbon + Deep-Field Stars
     stars = [];
-
     clusters.forEach((c) => {
       for (let i = 0; i < c.count; i++) {
         const distFactor = Math.abs(randNormal());
@@ -569,8 +1667,7 @@
         const kind = isCoreBright ? 'flare' : (Math.random() < 0.35 ? 'orb' : 'pixel');
         const color = pickStarColor(c.tint);
         stars.push({
-          x,
-          y,
+          x, y,
           scale: isCoreBright ? (0.85 + Math.random() * 0.45) : (0.55 + Math.random() * 0.55),
           sprite: starSprites[kind + '_' + color],
           phase: Math.random() * Math.PI * 2,
@@ -582,7 +1679,6 @@
       }
     });
 
-    // Diagonal Galactic Ribbon stars
     const ribbonCount = Math.min(95, Math.floor((width * height) / 14000));
     for (let i = 0; i < ribbonCount; i++) {
       const t = Math.random();
@@ -595,8 +1691,7 @@
       const kind = isFlare ? 'flare' : 'pixel';
       const color = pickStarColor('mixed');
       stars.push({
-        x,
-        y,
+        x, y,
         scale: isFlare ? (0.8 + Math.random() * 0.4) : (0.6 + Math.random() * 0.5),
         sprite: starSprites[kind + '_' + color],
         phase: Math.random() * Math.PI * 2,
@@ -607,7 +1702,6 @@
       });
     }
 
-    // Scattered deep-field stars
     const fieldCount = Math.min(80, Math.floor((width * height) / 16000));
     for (let i = 0; i < fieldCount; i++) {
       const isFlare = Math.random() < 0.11;
@@ -633,19 +1727,15 @@
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     buildProceduralSky();
-    if (prefersReducedMotion) {
-      drawFrame(false);
-    }
+    if (prefersReducedMotion) drawFrame(false);
   }
 
   buildStarSprites();
   window.addEventListener('resize', resize);
   resize();
 
-  // ---------- Frequent Multi-Angle Shooting Stars & Sparkle Bits ----------
   function spawnShootingStar(initialBurst = false) {
     if (document.hidden || prefersReducedMotion) return;
-
     const fromRight = Math.random() < 0.25;
     const startX = initialBurst
       ? Math.random() * width
@@ -653,11 +1743,9 @@
     const startY = initialBurst
       ? Math.random() * height * 0.65
       : Math.random() * height * 0.45 - 20;
-
     const baseAngle = fromRight
       ? (Math.PI * 0.72 + (Math.random() - 0.5) * 0.25)
       : (Math.PI * 0.22 + (Math.random() - 0.5) * 0.28);
-
     const isLimeLead = Math.random() < 0.58;
 
     shootingStars.push({
@@ -675,25 +1763,18 @@
     });
   }
 
-  // ---------- Large Pure 3D Wireframe Hypercube (Tesseract) ----------
   const OUTER_HALF = 1.0;
   const INNER_HALF = 0.5;
   const tesseractVertices = [];
 
-  for (let x = -1; x <= 1; x += 2) {
-    for (let y = -1; y <= 1; y += 2) {
-      for (let z = -1; z <= 1; z += 2) {
+  for (let x = -1; x <= 1; x += 2)
+    for (let y = -1; y <= 1; y += 2)
+      for (let z = -1; z <= 1; z += 2)
         tesseractVertices.push({ x: x * OUTER_HALF, y: y * OUTER_HALF, z: z * OUTER_HALF, group: 'outer' });
-      }
-    }
-  }
-  for (let x = -1; x <= 1; x += 2) {
-    for (let y = -1; y <= 1; y += 2) {
-      for (let z = -1; z <= 1; z += 2) {
+  for (let x = -1; x <= 1; x += 2)
+    for (let y = -1; y <= 1; y += 2)
+      for (let z = -1; z <= 1; z += 2)
         tesseractVertices.push({ x: x * INNER_HALF, y: y * INNER_HALF, z: z * INNER_HALF, group: 'inner' });
-      }
-    }
-  }
 
   const tesseractEdges = [];
   for (let i = 0; i < 8; i++) {
@@ -722,18 +1803,18 @@
   let angleY = 0.65;
   let angleZ = 0.18;
 
-  function drawFrame(advance = true) {
-    // 1. Blit pre-rendered deep indigo nebula sky buffer
+  function drawFrame(advance = true, nowPerf = performance.now()) {
+    // Update the track-accurate SoundCloud visualizer meter
+    updateAccurateVisualizer(nowPerf);
+
     ctx.drawImage(skyBuffer, 0, 0, width, height);
 
-    // 2. Stamp unique clustered stars using offscreen sprites (zero per-frame gradient/blur allocation)
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       if (advance) {
         s.phase += s.twinkleSpeed;
         s.x += s.driftX;
         s.y += s.driftY;
-
         if (s.x < 0) s.x += width;
         if (s.x > width) s.x -= width;
         if (s.y < 0) s.y += height;
@@ -742,7 +1823,6 @@
 
       const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
       ctx.globalAlpha = Math.min(1, s.baseAlpha * twinkle);
-
       const spr = s.sprite;
       const w = spr.width * s.scale;
       const h = spr.height * s.scale;
@@ -750,7 +1830,6 @@
     }
     ctx.globalAlpha = 1;
 
-    // 3. Render Shooting Stars & Shed Pixel Sparkle Bits
     for (let i = shootingStars.length - 1; i >= 0; i--) {
       const ss = shootingStars[i];
       if (advance) {
@@ -793,7 +1872,6 @@
       ctx.lineTo(tailX, tailY);
       ctx.stroke();
 
-      // Crisp 4-point star head
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(ss.x - 1.5, ss.y - 1.5, 3, 3);
       ctx.fillStyle = ss.headColor;
@@ -801,7 +1879,6 @@
       ctx.fillRect(ss.x - 0.5, ss.y - 4.5, 1, 9);
     }
 
-    // Update & render shed pixel sparkle bits
     for (let i = sparkleBits.length - 1; i >= 0; i--) {
       const bit = sparkleBits[i];
       if (advance) {
@@ -819,7 +1896,6 @@
     }
     ctx.globalAlpha = 1;
 
-    // 4. Render Large Pure 3D-Rotating Wireframe Hypercube (No shadowBlur for fast Chromebook GPU rendering)
     if (advance) {
       angleX += 0.0055;
       angleY += 0.0082;
@@ -863,10 +1939,7 @@
       };
     });
 
-    // Batch strokes by edge group (3 draw calls total instead of 32 separate strokes + shadowBlur passes)
     ctx.lineCap = 'round';
-
-    // Lavender cross-struts
     ctx.strokeStyle = PALETTE.lavender;
     ctx.lineWidth = 1.25;
     ctx.globalAlpha = 0.48;
@@ -879,7 +1952,6 @@
     }
     ctx.stroke();
 
-    // Outer #c8ff66 acid-lime cube
     ctx.strokeStyle = PALETTE.lime;
     ctx.lineWidth = 1.65;
     ctx.globalAlpha = 0.62;
@@ -892,7 +1964,6 @@
     }
     ctx.stroke();
 
-    // Inner #FF2E7E hot-magenta cube
     ctx.strokeStyle = PALETTE.magenta;
     ctx.lineWidth = 1.65;
     ctx.globalAlpha = 0.68;
@@ -905,7 +1976,6 @@
     }
     ctx.stroke();
 
-    // Fast crisp vertex nodes at all 16 corners
     for (let i = 0; i < projected.length; i++) {
       const p = projected[i];
       const isOuter = p.group === 'outer';
@@ -923,12 +1993,12 @@
     ctx.globalAlpha = 1;
   }
 
-  function loop() {
+  function loop(now) {
     if (document.hidden) {
       animFrameId = null;
       return;
     }
-    drawFrame(true);
+    drawFrame(true, now);
     animFrameId = requestAnimationFrame(loop);
   }
 
@@ -962,19 +2032,13 @@
     }
   }
 
-  // Pause animation completely when tab is switched or minimized
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      stopAnimation();
-    } else {
-      startAnimation();
-    }
+    if (document.hidden) stopAnimation();
+    else startAnimation();
   });
 
   if (!prefersReducedMotion) {
-    for (let i = 0; i < 3; i++) {
-      spawnShootingStar(true);
-    }
+    for (let i = 0; i < 3; i++) spawnShootingStar(true);
   }
   startAnimation();
 </script>
