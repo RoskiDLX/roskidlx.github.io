@@ -1,819 +1,896 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/x-icon" href="roskidlx_favicon.ico">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roski DLX Nexus</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roski Deluxe Nexus</title>
+<!-- Favicon: Included Nexus Emblem on solid black background -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23a3ff12' stroke-opacity='0.34' stroke-width='1' stroke-dasharray='3 3'/%3E%3Cpath d='M 8 40 A 26 9 -24 0 1 56 24' fill='none' stroke='%23a3ff12' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='44' r='3' fill='%23ff1ead'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23110924' stroke='%23ff1ead' stroke-width='2.2'/%3E%3Cpath d='M 32 24 L 33.8 30.2 L 40 32 L 33.8 33.8 L 32 40 L 30.2 33.8 L 24 32 L 30.2 30.2 Z' fill='%23a3ff12'/%3E%3Cpath d='M 56 24 A 26 9 -24 0 1 8 40' fill='none' stroke='%23a3ff12' stroke-width='2.2' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='19' r='3' fill='%23ff1ead'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #06040f;
+    --ink: #EDEDF4;
+    --ink-dim: #7b57c2;
+    --line: #8c1945;
+    --cyan: #c8ff66;
+    --acid: #a3ff12;
+    --magenta: #FF2E7E;
+    --cherry: #ff1ead;
+    --laven: #8A5CF6;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ min-height:100%; }
+  body{
+    margin:0;
+    background-color: #06040f;
+    color: var(--ink);
+    font-family:'JetBrains Mono', monospace;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:72px 20px 60px;
+    overflow-x:hidden;
+  }
 
-  <!-- Typography matching Roski Deluxe Sound -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Glegoo:wght@700&family=JetBrains+Mono:wght@400;500;700&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  /* ---------- full-screen procedural cosmic canvas ---------- */
+  .bg-vector{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+    background: #05030d;
+  }
+  .bg-vector canvas{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+  }
 
-  <style>
-    :root {
-      --bg-void: #06040f;
-      --bg-indigo: #0c071d;
-      /* Semi-translucent panels so the glowing 4D hypercube shines clearly through */
-      --panel-bg: rgba(14, 8, 32, 0.68);
-      --panel-hover: rgba(24, 12, 52, 0.86);
-      --border-lime: rgba(163, 255, 18, 0.45);
-      --border-magenta: #ff1ead;
-      --lime: #a3ff12;
-      --lime-dim: rgba(163, 255, 18, 0.14);
-      --magenta: #ff1ead;
-      --magenta-dim: rgba(255, 30, 173, 0.16);
-      --indigo-glow: #5b21b6;
-      --text-main: #f4f1ff;
-      --text-muted: #b2a3d9;
-      --shadow-hard: 4px 4px 0 #04020a;
-    }
+  main{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:600px;
+  }
 
-    * {
-      box-sizing: border-box;
-    }
+  /* ---------- header ---------- */
+  .header-top{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+  }
+  .emblem-badge{
+    width:64px;
+    height:64px;
+    flex:0 0 auto;
+    background:transparent;
+    display:grid;
+    place-items:center;
+  }
+  .emblem-svg{
+    width:56px;
+    height:56px;
+    display:block;
+  }
 
-    html, body {
-      min-height: 100%;
-      margin: 0;
-    }
+  h1{
+    color:var(--cyan);
+    font-size:clamp(1.9rem, 6.5vw, 2.75rem);
+    font-weight:700;
+    letter-spacing:0.01em;
+    text-transform:uppercase;
+    margin:0;
+    line-height:1.05;
+    text-shadow: 0 4px 18px rgba(5, 3, 13, 0.9);
+  }
+  h1 .dot{ color:var(--magenta); }
 
-    body {
-      background-color: var(--bg-void);
-      color: var(--text-main);
-      font-family: 'Space Mono', 'JetBrains Mono', monospace;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: clamp(36px, 6vh, 64px) 20px;
-      overflow-x: hidden;
-      position: relative;
-      -webkit-font-smoothing: antialiased;
-    }
+  header p.role{
+    color:var(--magenta);
+    font-size:0.9rem;
+    letter-spacing:0.04em;
+    margin:12px 0 0;
+    text-shadow: 0 2px 10px rgba(5, 3, 13, 0.95);
+  }
 
-    /* ---------- Deep Indigo Cosmic Canvas & CRT Texture ---------- */
-    .cosmos-stage {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 45%, rgba(91, 33, 182, 0.34) 0%, transparent 65%),
-        radial-gradient(ellipse at 20% 85%, rgba(255, 30, 173, 0.14) 0%, transparent 52%),
-        radial-gradient(ellipse at 85% 15%, rgba(163, 255, 18, 0.10) 0%, transparent 52%),
-        linear-gradient(180deg, #0c071d 0%, #06040f 100%);
-    }
+  .accent-line{
+    width:100%;
+    height:1px;
+    background:var(--line);
+    margin:32px 0;
+    position:relative;
+  }
+  .accent-line::after{
+    content:"";
+    position:absolute;
+    left:0; top:0;
+    width:64px;
+    height:1px;
+    background:var(--cyan);
+    box-shadow:0 0 8px rgba(200,255,102,0.65);
+  }
 
-    #cosmos-canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+  .accent-linee{
+    width:100%;
+    height:2px;
+    background:var(--line);
+    margin:34px 0;
+    position:relative;
+  }
+  .accent-linee::after{
+    content:"";
+    position:absolute;
+    right:0; top:0;
+    width:64px;
+    height:2px;
+    background:var(--cyan);
+    box-shadow:0 0 8px rgba(200,255,102,0.65);
+  }
 
-    .scanlines {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        0deg,
-        rgba(0, 0, 0, 0.22) 0px,
-        rgba(0, 0, 0, 0.22) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      opacity: 0.38;
-    }
+  .section-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:0 0 14px;
+  }
+  .section-label{
+    font-size:0.75rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ink);
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
+  }
 
-    .vignette {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background: radial-gradient(
-        circle at center,
-        transparent 45%,
-        rgba(4, 2, 10, 0.65) 100%
-      );
-    }
+  /* ---------- link slots (deluxe sound framed style) ---------- */
+  .links{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .link-frame{
+    border:2px solid var(--line);
+    padding:16px;
+    position:relative;
+    background: rgba(10, 8, 24, 0.88);
+    text-decoration:none;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .link-frame::before{
+    content:"";
+    position:absolute;
+    top:-2px; left:-2px;
+    width:14px; height:14px;
+    border-top:3px solid var(--cyan);
+    border-left:3px solid var(--cyan);
+  }
+  .link-frame::after{
+    content:"";
+    position:absolute;
+    bottom:-2px; right:-2px;
+    width:14px; height:14px;
+    border-bottom:3px solid var(--magenta);
+    border-right:3px solid var(--magenta);
+  }
+  .link-frame:hover{
+    border-color:var(--cyan);
+    background: rgba(14, 10, 32, 0.95);
+  }
+  .link-frame .idx{
+    color:var(--ink-dim);
+    font-size:0.8rem;
+    width:28px;
+    flex:0 0 auto;
+  }
+  .link-frame .label{
+    flex:1;
+    font-size:0.98rem;
+    letter-spacing:0.02em;
+    font-weight:700;
+  }
+  .link-frame .url{
+    color:var(--ink-dim);
+    font-size:0.78rem;
+    display:none;
+  }
+  .link-frame .arrow{
+    color:var(--ink-dim);
+    transition:color 0.15s ease, transform 0.15s ease;
+  }
+  .link-frame:hover .label{ color:var(--cyan); }
+  .link-frame:hover .arrow{ color:var(--cyan); transform:translateX(3px); }
 
-    /* ---------- Centered Foreground Shell ---------- */
-    main {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 640px;
-      animation: bootFade 0.6s ease-out both;
-    }
+  @media (min-width:480px){
+    .link-frame .url{ display:block; }
+  }
 
-    @keyframes bootFade {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* ---------- Top Status Kicker & Header ---------- */
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
-
-    .status-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--lime);
-      background: rgba(14, 8, 32, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid var(--border-lime);
-      padding: 5px 12px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-hard);
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--lime);
-      box-shadow: 0 0 8px var(--lime);
-      animation: pulseDot 2s ease-in-out infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(0.8); }
-    }
-
-    /* Ringed Planet & Orbital Gyroscope Node Emblem */
-    .emblem-wrap {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .emblem-svg {
-      width: 64px;
-      height: 64px;
-      filter: drop-shadow(0 0 12px rgba(255, 30, 173, 0.45));
-      transition: transform 0.35s ease;
-    }
-
-    .emblem-wrap:hover .emblem-svg {
-      transform: rotate(15deg) scale(1.05);
-    }
-
-    h1 {
-      font-family: 'Glegoo', Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1.55rem, 4.6vw, 2.25rem);
-      line-height: 1.25;
-      letter-spacing: 0.06em;
-      margin: 0;
-      color: var(--text-main);
-      text-shadow: 3px 3px 0 #180626, 0 0 18px rgba(6, 4, 15, 0.9);
-    }
-
-    h1 span {
-      display: inline-block;
-      color: var(--lime);
-      letter-spacing: 0.16em;
-      text-shadow: 3px 3px 0 var(--magenta), 0 0 20px rgba(163, 255, 18, 0.35);
-    }
-
-    /* Bracketed Section Divider matching Deluxe Sound */
-    .section-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 26px;
-      padding: 6px 10px;
-      background: rgba(14, 8, 32, 0.55);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      border-top: 1px solid rgba(163, 255, 18, 0.32);
-      border-bottom: 1px solid rgba(255, 30, 173, 0.32);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .section-bar .tag {
-      color: var(--magenta);
-      font-weight: 700;
-    }
-
-    .section-bar .reticle {
-      color: var(--lime);
-      font-weight: 700;
-    }
-
-    /* ---------- Brutalist-Retro Transmission Link Cards ---------- */
-    .links {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
-
-    .link-slot {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 16px 20px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid var(--border-lime);
-      text-decoration: none;
-      color: var(--text-main);
-      box-shadow: var(--shadow-hard);
-      transition:
-        transform 0.16s ease,
-        background-color 0.16s ease,
-        border-color 0.16s ease,
-        box-shadow 0.16s ease;
-    }
-
-    /* Corner '+' Reticle Markers matching Deluxe Sound */
-    .corner-tick {
-      position: absolute;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      line-height: 1;
-      color: rgba(163, 255, 18, 0.65);
-      pointer-events: none;
-      transition: color 0.16s ease;
-    }
-
-    .corner-tick.tl { top: 3px; left: 5px; }
-    .corner-tick.tr { top: 3px; right: 5px; }
-    .corner-tick.bl { bottom: 3px; left: 5px; }
-    .corner-tick.br { bottom: 3px; right: 5px; }
-
-    .link-slot:hover,
-    .link-slot:focus-visible {
-      background: var(--panel-hover);
-      border-color: var(--magenta);
-      transform: translate(-2px, -2px);
-      box-shadow:
-        6px 6px 0 #04020a,
-        0 0 20px rgba(255, 30, 173, 0.3),
-        inset 0 0 0 1px rgba(255, 30, 173, 0.4);
-      outline: none;
-    }
-
-    .link-slot:hover .corner-tick,
-    .link-slot:focus-visible .corner-tick {
-      color: var(--magenta);
-    }
-
-    .link-slot:active {
-      transform: translate(0, 0);
-      box-shadow: 2px 2px 0 #04020a;
-    }
-
-    /* Left Glyph Badge */
-    .link-slot .glyph {
-      width: 48px;
-      height: 44px;
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.04em;
-      color: var(--lime);
-      background: var(--lime-dim);
-      border: 1px solid var(--border-lime);
-      transition: all 0.16s ease;
-    }
-
-    .link-slot:hover .glyph,
-    .link-slot:focus-visible .glyph {
-      color: var(--bg-void);
-      background: var(--lime);
-      border-color: var(--lime);
-      box-shadow: 0 0 12px rgba(163, 255, 18, 0.5);
-    }
-
-    /* Card Text Content */
-    .link-slot .text {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .link-slot .label {
-      font-family: 'Space Mono', monospace;
-      font-weight: 700;
-      font-size: clamp(1rem, 2.5vw, 1.15rem);
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      line-height: 1.25;
-      color: var(--text-main);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      transition: color 0.16s ease;
-    }
-
-    .link-slot:hover .label,
-    .link-slot:focus-visible .label {
-      color: #ffffff;
-    }
-
-    .link-slot .url {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: block;
-      transition: color 0.16s ease;
-    }
-
-    .link-slot:hover .url,
-    .link-slot:focus-visible .url {
-      color: var(--lime);
-    }
-
-    /* Right '+' Indicator (rotates 90deg on hover) */
-    .link-slot .go {
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 1.25rem;
-      line-height: 1;
-      color: var(--lime);
-      flex: 0 0 auto;
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.16s ease;
-    }
-
-    .link-slot:hover .go,
-    .link-slot:focus-visible .go {
-      color: var(--magenta);
-      transform: rotate(90deg) scale(1.15);
-    }
-
-    /* ---------- Footer ---------- */
-    footer {
-      text-align: center;
-      margin-top: 34px;
-      padding: 16px 12px 6px;
-      border-top: 1px dashed rgba(178, 163, 217, 0.35);
-      color: var(--text-muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.75;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      text-shadow: 0 1px 4px rgba(4, 2, 10, 0.95);
-    }
-
-    footer a {
-      color: var(--lime);
-      text-decoration: none;
-      border-bottom: 1px solid rgba(163, 255, 18, 0.45);
-      transition: color 0.16s ease, border-color 0.16s ease;
-    }
-
-    footer a:hover,
-    footer a:focus-visible {
-      color: var(--magenta);
-      border-bottom-color: var(--magenta);
-    }
-
-    footer img {
-      display: inline-block;
-      vertical-align: -0.15em;
-      filter: invert(84%) sepia(36%) saturate(750%) hue-rotate(36deg) brightness(102%) contrast(103%);
-      opacity: 0.9;
-      transition: filter 0.16s ease;
-    }
-
-    footer a:hover ~ img,
-    footer:hover img {
-      opacity: 1;
-    }
-
-    /* ---------- Accessibility & Mobile Polish ---------- */
-    @media (prefers-reduced-motion: reduce) {
-      main, .status-dot, .emblem-svg, .link-slot, .link-slot .go {
-        animation: none !important;
-        transition: none !important;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .link-slot {
-        padding: 14px 16px;
-        gap: 12px;
-      }
-      .link-slot .glyph {
-        width: 42px;
-        height: 40px;
-        font-size: 0.55rem;
-      }
-    }
-  </style>
+  footer_a{
+    margin-top:42px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    justify-content:space-between;
+    color:var(--laven);
+    font-size:0.74rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
+  }
+  footer_a a{
+    color:var(--cyan);
+    text-decoration:none;
+    border-bottom:1px solid rgba(200,255,102,0.35);
+  }
+  footer_a a:hover{
+    color:var(--magenta);
+    border-bottom-color:var(--magenta);
+  }
+  footer{
+    margin-top:26px;
+    display:flex;
+    justify-content:space-between;
+    color:var(--ink);
+    font-size:0.75rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    text-shadow: 0 2px 8px rgba(5, 3, 13, 0.95);
+  }
+  footer::after {
+    content: "//";
+    color: var(--magenta);
+  }
+</style>
 </head>
 <body>
 
-  <!-- Ambient Cosmic Starfield & Luminous 4D Hypercube (Tesseract) Canvas -->
-  <div class="cosmos-stage" aria-hidden="true">
-    <canvas id="cosmos-canvas"></canvas>
-  </div>
-  <div class="scanlines" aria-hidden="true"></div>
-  <div class="vignette" aria-hidden="true"></div>
+<div class="bg-vector">
+  <canvas id="canvas3d"></canvas>
+</div>
 
-  <main>
-    <header>
-      <div class="status-kicker">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>~TRANSMISSION NEXUS // ONLINE~</span>
+<main>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>Roski Deluxe<br>Nexus<span class="dot">.</span></h1>
+        <p class="role">Transmission Directory</p>
       </div>
-
-      <!-- Geometric Ringed Planet & Orbital Gyroscope Node Emblem -->
-      <div class="emblem-wrap">
+      <!-- Emblem Logo with Clear Background -->
+      <div class="emblem-badge" title="Roski Deluxe Nexus">
         <svg class="emblem-svg" viewBox="0 0 64 64" aria-hidden="true">
-          <!-- Outer Gyroscope Ring -->
-          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(163, 255, 18, 0.34)" stroke-width="1" stroke-dasharray="3 3"/>
-          <!-- Tilted Planetary Ring (Back Arc) -->
-          <path d="M 8 40 A 26 9 -24 0 1 56 24" fill="none" stroke="#a3ff12" stroke-width="2" stroke-linecap="round"/>
-          <!-- Core Planet Sphere -->
-          <circle cx="32" cy="32" r="11" fill="#110924" stroke="#ff1ead" stroke-width="2.2"/>
-          <!-- 4-Point Star Core -->
-          <path d="M 32 24 L 33.8 30.2 L 40 32 L 33.8 33.8 L 32 40 L 30.2 33.8 L 24 32 L 30.2 30.2 Z" fill="#a3ff12"/>
-          <!-- Tilted Planetary Ring (Front Arc) -->
-          <path d="M 56 24 A 26 9 -24 0 1 8 40" fill="none" stroke="#a3ff12" stroke-width="2.2" stroke-linecap="round"/>
-          <!-- Orbital Beacon Nodes -->
-          <circle cx="53" cy="21" r="2.4" fill="#ff1ead"/>
-          <circle cx="13" cy="43" r="2" fill="#a3ff12"/>
+          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(163, 255, 18, 0.34)" stroke-width="1" stroke-dasharray="3 3"></circle>
+          <path d="M 8 40 A 26 9 -24 0 1 56 24" fill="none" stroke="#a3ff12" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="15" cy="44" r="3" fill="#ff1ead"></circle>
+          <circle cx="32" cy="32" r="11" fill="#110924" stroke="#ff1ead" stroke-width="2.2"></circle>
+          <path d="M 32 24 L 33.8 30.2 L 40 32 L 33.8 33.8 L 32 40 L 30.2 33.8 L 24 32 L 30.2 30.2 Z" fill="#a3ff12"></path>
+          <path d="M 56 24 A 26 9 -24 0 1 8 40" fill="none" stroke="#a3ff12" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle cx="48" cy="19" r="3" fill="#ff1ead"></circle>
         </svg>
       </div>
+    </div>
+  </header>
 
-      <h1>ROSKI DELUXE<br><span>NEXUS</span></h1>
+  <div class="accent-line"></div>
 
-      <div class="section-bar" aria-hidden="true">
-        <span class="reticle">+</span>
-        <span><span class="tag">[DIRECTORY</span> // 04 NODES<span class="tag">]</span></span>
-        <span class="reticle">+</span>
-      </div>
-    </header>
-
-    <nav class="links" aria-label="Roski DLX Nexus Directory">
-      <a class="link-slot" href="deluxesound.html">
-        <span class="corner-tick tl" aria-hidden="true">+</span>
-        <span class="corner-tick tr" aria-hidden="true">+</span>
-        <span class="corner-tick bl" aria-hidden="true">+</span>
-        <span class="corner-tick br" aria-hidden="true">+</span>
-        <span class="glyph">RDS</span>
-        <span class="text">
-          <span class="label">Roski Deluxe Sound</span>
-          <span class="url">roskidlx.github.io/deluxesound.html</span>
-        </span>
-        <span class="go" aria-hidden="true">+</span>
+  <!-- DIRECTORY SECTION -->
+  <section>
+    <div class="section-bar">
+      <p class="section-label">[DIRECTORY NODES]</p>
+    </div>
+    <nav class="links">
+      <a class="link-frame" href="deluxesound.html">
+        <span class="idx">01</span>
+        <span class="label">Roski Deluxe Sound</span>
+        <span class="url">roskidlx.github.io/deluxesound.html</span>
+        <span class="arrow">+</span>
       </a>
-
-      <a class="link-slot" href="garage.html">
-        <span class="corner-tick tl" aria-hidden="true">+</span>
-        <span class="corner-tick tr" aria-hidden="true">+</span>
-        <span class="corner-tick bl" aria-hidden="true">+</span>
-        <span class="corner-tick br" aria-hidden="true">+</span>
-        <span class="glyph">RDT</span>
-        <span class="text">
-          <span class="label">Roski Deluxe Technical</span>
-          <span class="url">roskidlx.github.io/garage.html</span>
-        </span>
-        <span class="go" aria-hidden="true">+</span>
+      <a class="link-frame" href="garage.html">
+        <span class="idx">02</span>
+        <span class="label">Roski Deluxe Technical</span>
+        <span class="url">roskidlx.github.io/garage.html</span>
+        <span class="arrow">+</span>
       </a>
-
-      <a class="link-slot" href="huntersweb.html">
-        <span class="corner-tick tl" aria-hidden="true">+</span>
-        <span class="corner-tick tr" aria-hidden="true">+</span>
-        <span class="corner-tick bl" aria-hidden="true">+</span>
-        <span class="corner-tick br" aria-hidden="true">+</span>
-        <span class="glyph">HW</span>
-        <span class="text">
-          <span class="label">Hunter's Web</span>
-          <span class="url">roskidlx.github.io/huntersweb.html</span>
-        </span>
-        <span class="go" aria-hidden="true">+</span>
+      <a class="link-frame" href="huntersweb.html">
+        <span class="idx">03</span>
+        <span class="label">Hunter's Web</span>
+        <span class="url">roskidlx.github.io/huntersweb.html</span>
+        <span class="arrow">+</span>
       </a>
-
-      <a class="link-slot" href="hzmd/glownypl.html">
-        <span class="corner-tick tl" aria-hidden="true">+</span>
-        <span class="corner-tick tr" aria-hidden="true">+</span>
-        <span class="corner-tick bl" aria-hidden="true">+</span>
-        <span class="corner-tick br" aria-hidden="true">+</span>
-        <span class="glyph">HZMD</span>
-        <span class="text">
-          <span class="label">Harcerski Zespół Muzyczny Detroit</span>
-          <span class="url">roskidlx.github.io/hzmd/glownypl.html</span>
-        </span>
-        <span class="go" aria-hidden="true">+</span>
+      <a class="link-frame" href="hzmd/glownypl.html">
+        <span class="idx">04</span>
+        <span class="label">Harcerski Zespół Muzyczny Detroit</span>
+        <span class="url">roskidlx.github.io/hzmd/glownypl.html</span>
+        <span class="arrow">+</span>
       </a>
     </nav>
+  </section>
 
-    <footer>
-      <a href="https://roskidlx.github.io">All Original Works</a> © 2013 - 2026 by <a href="https://github.com/RoskiDLX">Roski DLX</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;"><img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="" style="max-width: 1em;max-height:1em;margin-left: .2em;">
-    </footer>
-  </main>
+  <br>
+  <div class="accent-linee"></div>
+  <br>
+      
+  <footer_a>
+    <span>
+      <a href="https://roskidlx.github.io" target="_blank" rel="noopener">All Works</a> © 2013 - 2026 by <a href="https://github.com/RoskiDLX" target="_blank" rel="noopener">Roski DLX</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+    </span>
+    <span style="display:inline-flex; gap:3px; align-items:center;">
+      <img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="CC" style="max-width: 1em;max-height:1em;">
+      <img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="BY" style="max-width: 1em;max-height:1em;">
+      <img src="https://mirrors.creativecommons.org/presskit/icons/nc.svg" alt="NC" style="max-width: 1em;max-height:1em;">
+      <img src="https://mirrors.creativecommons.org/presskit/icons/sa.svg" alt="SA" style="max-width: 1em;max-height:1em;">
+    </span>
+  </footer_a>
 
-  <script>
-    /**
-     * Luminous 4D Hypercube (Tesseract) & Cosmic Starfield Canvas
-     * - 16 vertices in 4D space: (±1, ±1, ±1, ±1)
-     * - 32 edges connecting vertices differing by 1 coordinate
-     * - True 4D rotations (XW, YW, ZW) + 3D spatial rotations (XY, YZ) + interactive cursor tilt
-     * - Palette: Deep Indigo (#06040f / #7c3aed), Acid Lime (#a3ff12), Hot Magenta (#ff1ead)
-     */
-    (function () {
-      const canvas = document.getElementById('cosmos-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  <footer>
+    <span>Roski Deluxe Nexus</span>
+  </footer>
+</main>
 
-      let width = 0;
-      let height = 0;
-      let dpr = 1;
+<!-- Starfield, Shooting Stars & Rotating 4D Hypercube Animation -->
+<script>
+  (function () {
+    const canvas = document.getElementById('canvas3d');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: true });
 
-      const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let width = 0;
+    let height = 0;
+    const dpr = 1;
 
-      window.addEventListener('pointermove', (e) => {
-        if (!width || !height) return;
-        pointer.targetX = (e.clientX / width - 0.5) * 2;
-        pointer.targetY = (e.clientY / height - 0.5) * 2;
-      }, { passive: true });
+    const skyBuffer = document.createElement('canvas');
+    const skyCtx = skyBuffer.getContext('2d');
+    const starSprites = {};
 
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+    const PALETTE = {
+      lime: '#c8ff66',
+      limeSoft: '#e8ff9e',
+      magenta: '#FF2E7E',
+      lavender: '#8A5CF6',
+      lavenderSoft: '#c4b5fd',
+      white: '#f4f1ff'
+    };
 
-      window.addEventListener('resize', resize);
-      resize();
+    let stars = [];
+    let shootingStars = [];
+    let sparkleBits = [];
+    let animFrameId = null;
+    let spawnIntervalId = null;
 
-      // Cosmic starfield dots
-      const STAR_COLORS = ['#a3ff12', '#ff1ead', '#c4b5fd', '#f4f1ff'];
-      const stars = Array.from({ length: 145 }, () => ({
-        x: Math.random(),
-        y: Math.random(),
-        size: Math.random() < 0.25 ? 2.0 : 1.1,
-        depth: 0.2 + Math.random() * 0.8,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.6 + Math.random() * 1.8,
-        color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)]
-      }));
+    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // Construct 16 vertices of a 4D unit hypercube: (±1, ±1, ±1, ±1)
-      const vertices4D = [];
-      for (let i = 0; i < 16; i++) {
-        vertices4D.push([
-          (i & 1) ? 1 : -1,
-          (i & 2) ? 1 : -1,
-          (i & 4) ? 1 : -1,
-          (i & 8) ? 1 : -1
-        ]);
-      }
+    function buildStarSprites() {
+      const colors = Object.values(PALETTE);
+      const kinds = ['pixel', 'orb', 'flare'];
 
-      // Construct 32 edges of the tesseract (pairs differing in exactly 1 bit)
-      // bit 0,1,2 = 3D cube edges (inner/outer cubes), bit 3 = 4D hyper-struts
-      const edges = [];
-      for (let i = 0; i < 16; i++) {
-        for (let b = 0; b < 4; b++) {
-          const j = i ^ (1 << b);
-          if (i < j) {
-            edges.push({ a: i, b: j, dim: b });
-          }
-        }
-      }
+      colors.forEach((color) => {
+        kinds.forEach((kind) => {
+          const key = kind + '_' + color;
+          const sprite = document.createElement('canvas');
+          const sCtx = sprite.getContext('2d');
 
-      // Rotate a 4D point through 4D & 3D planes and stereographically project to 2D
-      function projectHypercubeVertex(v, angles, scale, cx, cy) {
-        let [x, y, z, w] = v;
-
-        // 1. 4D XW rotation (turns the inner cube inside-out into the outer cube)
-        let cos = Math.cos(angles.xw);
-        let sin = Math.sin(angles.xw);
-        let nx = x * cos - w * sin;
-        let nw = x * sin + w * cos;
-        x = nx;
-        w = nw;
-
-        // 2. 4D ZW rotation
-        cos = Math.cos(angles.zw);
-        sin = Math.sin(angles.zw);
-        let nz = z * cos - w * sin;
-        nw = z * sin + w * cos;
-        z = nz;
-        w = nw;
-
-        // 3. 3D XZ (Yaw) rotation
-        cos = Math.cos(angles.xz);
-        sin = Math.sin(angles.xz);
-        nx = x * cos - z * sin;
-        nz = x * sin + z * cos;
-        x = nx;
-        z = nz;
-
-        // 4. 3D YZ (Pitch) rotation
-        cos = Math.cos(angles.yz);
-        sin = Math.sin(angles.yz);
-        let ny = y * cos - z * sin;
-        nz = y * sin + z * cos;
-        y = ny;
-        z = nz;
-
-        // 5. 3D XY (Roll) subtle rotation
-        cos = Math.cos(angles.xy);
-        sin = Math.sin(angles.xy);
-        nx = x * cos - y * sin;
-        ny = x * sin + y * cos;
-        x = nx;
-        y = ny;
-
-        // Stereographic projection from 4D -> 3D
-        const dist4D = 3.1;
-        const factor4D = dist4D / (dist4D - w);
-        const x3 = x * factor4D;
-        const y3 = y * factor4D;
-        const z3 = z * factor4D;
-
-        // Perspective projection from 3D -> 2D
-        const dist3D = 4.2;
-        const factor3D = dist3D / (dist3D - z3);
-
-        return {
-          x: cx + x3 * scale * factor3D,
-          y: cy + y3 * scale * factor3D,
-          z3,
-          w,
-          depthScale: factor4D * factor3D
-        };
-      }
-
-      let lastTime = performance.now();
-      let elapsed = 0.65; // Start at an iconic angled tesseract pose
-
-      function render(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-        if (!prefersReducedMotion) {
-          elapsed += dt;
-        }
-
-        pointer.x += (pointer.targetX - pointer.x) * 0.05;
-        pointer.y += (pointer.targetY - pointer.y) * 0.05;
-
-        ctx.clearRect(0, 0, width, height);
-
-        // 1. Draw cosmic starfield
-        for (let i = 0; i < stars.length; i++) {
-          const s = stars[i];
-          const sx = ((s.x * width - pointer.x * 20 * s.depth) % width + width) % width;
-          const sy = ((s.y * height - pointer.y * 20 * s.depth) % height + height) % height;
-          const alpha = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase));
-
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = s.color;
-          ctx.fillRect(sx, sy, s.size, s.size);
-        }
-        ctx.globalAlpha = 1;
-
-        // 2. Project all 16 vertices of the 4D Hypercube
-        const cx = width * 0.5;
-        const cy = height * 0.5;
-        const baseScale = Math.min(Math.min(width, height) * 0.27, 250);
-
-        const angles = {
-          xw: elapsed * 0.42,
-          zw: elapsed * 0.27,
-          xz: elapsed * 0.31 + pointer.x * 0.45,
-          yz: 0.36 + elapsed * 0.19 + pointer.y * 0.38,
-          xy: elapsed * 0.12
-        };
-
-        const projected = vertices4D.map((v) =>
-          projectHypercubeVertex(v, angles, baseScale, cx, cy)
-        );
-
-        // Sort edges back-to-front by average 3D depth so foreground beams layer cleanly
-        const sortedEdges = edges
-          .map((edge) => {
-            const pA = projected[edge.a];
-            const pB = projected[edge.b];
-            return {
-              ...edge,
-              pA,
-              pB,
-              avgZ: (pA.z3 + pB.z3) * 0.5,
-              avgW: (pA.w + pB.w) * 0.5
-            };
-          })
-          .sort((e1, e2) => e1.avgZ - e2.avgZ);
-
-        // 3. Draw luminous hypercube struts
-        ctx.save();
-        ctx.lineCap = 'round';
-
-        for (let i = 0; i < sortedEdges.length; i++) {
-          const { pA, pB, dim, avgZ, avgW } = sortedEdges[i];
-          // Normalize depth (-1.5 to +1.5) -> 0..1 brightness
-          const depthNorm = Math.max(0.25, Math.min(1, (avgZ + 1.6) / 3.0));
-
-          let strokeColor;
-          let glowColor;
-          let lineWidth;
-
-          if (dim === 3) {
-            // 4D hyper-struts connecting inner & outer cubes: luminous Indigo-Violet
-            strokeColor = `rgba(167, 139, 250, ${0.32 + depthNorm * 0.42})`;
-            glowColor = 'rgba(139, 92, 246, 0.55)';
-            lineWidth = 1.1 + depthNorm * 0.8;
-          } else if (avgW >= 0) {
-            // Foreground W-cell: vibrant Acid Lime (#a3ff12)
-            strokeColor = `rgba(163, 255, 18, ${0.36 + depthNorm * 0.54})`;
-            glowColor = 'rgba(163, 255, 18, 0.65)';
-            lineWidth = 1.3 + depthNorm * 1.1;
+          if (kind === 'pixel') {
+            sprite.width = 4;
+            sprite.height = 4;
+            sCtx.fillStyle = color;
+            sCtx.fillRect(1, 1, 2, 2);
+          } else if (kind === 'orb') {
+            sprite.width = 14;
+            sprite.height = 14;
+            const grad = sCtx.createRadialGradient(7, 7, 0.5, 7, 7, 6.5);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, color);
+            grad.addColorStop(1, 'transparent');
+            sCtx.fillStyle = grad;
+            sCtx.fillRect(0, 0, 14, 14);
           } else {
-            // Counter W-cell: vibrant Hot Magenta (#ff1ead)
-            strokeColor = `rgba(255, 30, 173, ${0.34 + depthNorm * 0.52})`;
-            glowColor = 'rgba(255, 30, 173, 0.65)';
-            lineWidth = 1.2 + depthNorm * 1.0;
+            sprite.width = 22;
+            sprite.height = 22;
+            const mid = 11;
+            const glow = sCtx.createRadialGradient(mid, mid, 0.5, mid, mid, 9);
+            glow.addColorStop(0, color);
+            glow.addColorStop(1, 'transparent');
+            sCtx.fillStyle = glow;
+            sCtx.fillRect(0, 0, 22, 22);
+
+            sCtx.fillStyle = color;
+            sCtx.fillRect(mid - 9, mid - 0.5, 18, 1);
+            sCtx.fillRect(mid - 0.5, mid - 9, 1, 18);
+
+            sCtx.fillStyle = '#ffffff';
+            sCtx.fillRect(mid - 1.5, mid - 1.5, 3, 3);
           }
+          starSprites[key] = sprite;
+        });
+      });
+    }
 
-          ctx.shadowBlur = 10 * depthNorm;
-          ctx.shadowColor = glowColor;
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = lineWidth;
+    function randNormal() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
 
-          ctx.beginPath();
-          ctx.moveTo(pA.x, pA.y);
-          ctx.lineTo(pB.x, pB.y);
-          ctx.stroke();
+    function pickStarColor(clusterTint) {
+      const r = Math.random();
+      if (clusterTint === 'lime') {
+        if (r < 0.45) return PALETTE.lime;
+        if (r < 0.72) return PALETTE.limeSoft;
+        if (r < 0.90) return PALETTE.white;
+        return PALETTE.lavenderSoft;
+      }
+      if (clusterTint === 'magenta') {
+        if (r < 0.45) return PALETTE.magenta;
+        if (r < 0.72) return PALETTE.lavenderSoft;
+        if (r < 0.90) return PALETTE.white;
+        return PALETTE.limeSoft;
+      }
+      if (clusterTint === 'lavender') {
+        if (r < 0.48) return PALETTE.lavender;
+        if (r < 0.75) return PALETTE.lavenderSoft;
+        if (r < 0.92) return PALETTE.white;
+        return PALETTE.limeSoft;
+      }
+      if (r < 0.24) return PALETTE.lime;
+      if (r < 0.46) return PALETTE.magenta;
+      if (r < 0.72) return PALETTE.lavenderSoft;
+      return PALETTE.white;
+    }
+
+    function buildProceduralSky() {
+      skyBuffer.width = width;
+      skyBuffer.height = height;
+
+      const baseGrad = skyCtx.createRadialGradient(
+        width * 0.5, height * 0.15, 20,
+        width * 0.5, height * 0.5, Math.max(width, height) * 0.95
+      );
+      baseGrad.addColorStop(0, '#19113d');
+      baseGrad.addColorStop(0.45, '#0c0820');
+      baseGrad.addColorStop(1, '#04020a');
+      skyCtx.fillStyle = baseGrad;
+      skyCtx.fillRect(0, 0, width, height);
+
+      skyCtx.save();
+      skyCtx.translate(width * 0.5, height * 0.5);
+      skyCtx.rotate(-0.48);
+      const bandGrad = skyCtx.createLinearGradient(0, -height * 0.35, 0, height * 0.35);
+      bandGrad.addColorStop(0, 'rgba(138, 92, 246, 0)');
+      bandGrad.addColorStop(0.32, 'rgba(88, 55, 158, 0.13)');
+      bandGrad.addColorStop(0.5, 'rgba(255, 46, 126, 0.08)');
+      bandGrad.addColorStop(0.68, 'rgba(138, 92, 246, 0.12)');
+      bandGrad.addColorStop(1, 'rgba(138, 92, 246, 0)');
+      skyCtx.fillStyle = bandGrad;
+      skyCtx.fillRect(-width, -height * 0.4, width * 2, height * 0.8);
+      skyCtx.restore();
+
+      const clusters = [
+        { cx: width * 0.18, cy: height * 0.22, spread: Math.min(width, height) * 0.11, count: 48, tint: 'lime', nebula: 'rgba(200, 255, 102, 0.055)' },
+        { cx: width * 0.82, cy: height * 0.28, spread: Math.min(width, height) * 0.12, count: 52, tint: 'magenta', nebula: 'rgba(255, 46, 126, 0.065)' },
+        { cx: width * 0.25, cy: height * 0.78, spread: Math.min(width, height) * 0.13, count: 45, tint: 'lavender', nebula: 'rgba(138, 92, 246, 0.075)' },
+        { cx: width * 0.78, cy: height * 0.74, spread: Math.min(width, height) * 0.10, count: 42, tint: 'lime', nebula: 'rgba(138, 92, 246, 0.06)' },
+        { cx: width * 0.52, cy: height * 0.46, spread: Math.min(width, height) * 0.16, count: 38, tint: 'magenta', nebula: 'rgba(138, 92, 246, 0.07)' }
+      ];
+
+      clusters.forEach((c) => {
+        const neb = skyCtx.createRadialGradient(c.cx, c.cy, 4, c.cx, c.cy, c.spread * 2.4);
+        neb.addColorStop(0, c.nebula);
+        neb.addColorStop(1, 'transparent');
+        skyCtx.fillStyle = neb;
+        skyCtx.fillRect(0, 0, width, height);
+      });
+
+      const microDustCount = Math.floor((width * height) / 4500);
+      for (let i = 0; i < microDustCount; i++) {
+        skyCtx.globalAlpha = 0.18 + Math.random() * 0.35;
+        skyCtx.fillStyle = pickStarColor('mixed');
+        skyCtx.fillRect(Math.random() * width, Math.random() * height, 1, 1);
+      }
+      skyCtx.globalAlpha = 1;
+
+      stars = [];
+      clusters.forEach((c) => {
+        for (let i = 0; i < c.count; i++) {
+          const distFactor = Math.abs(randNormal());
+          const angle = Math.random() * Math.PI * 2;
+          const r = distFactor * c.spread * 0.72;
+          const x = c.cx + Math.cos(angle) * r;
+          const y = c.cy + Math.sin(angle) * r;
+          if (x < 0 || x > width || y < 0 || y > height) continue;
+
+          const isCoreBright = distFactor < 0.45 && Math.random() < 0.24;
+          const kind = isCoreBright ? 'flare' : (Math.random() < 0.35 ? 'orb' : 'pixel');
+          const color = pickStarColor(c.tint);
+          stars.push({
+            x, y,
+            scale: isCoreBright ? (0.85 + Math.random() * 0.45) : (0.55 + Math.random() * 0.55),
+            sprite: starSprites[kind + '_' + color],
+            phase: Math.random() * Math.PI * 2,
+            twinkleSpeed: 0.012 + Math.random() * 0.03,
+            baseAlpha: isCoreBright ? 0.9 : (0.4 + Math.random() * 0.5),
+            driftX: (Math.random() - 0.5) * 0.05,
+            driftY: (Math.random() - 0.5) * 0.05
+          });
         }
+      });
+    }
 
-        // 4. Draw glowing vertex nodes at all 16 hypercube corners
-        for (let i = 0; i < projected.length; i++) {
-          const p = projected[i];
-          const depthNorm = Math.max(0.3, Math.min(1, (p.z3 + 1.6) / 3.0));
-          const isLime = p.w >= 0;
-          const nodeColor = isLime ? '#a3ff12' : '#ff1ead';
-          const radius = 1.8 + depthNorm * 2.1;
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      buildProceduralSky();
+      if (prefersReducedMotion) drawFrame(false);
+    }
 
-          ctx.shadowBlur = 12;
-          ctx.shadowColor = nodeColor;
-          ctx.fillStyle = nodeColor;
+    buildStarSprites();
+    window.addEventListener('resize', resize);
+    resize();
 
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-          ctx.fill();
+    function spawnShootingStar(initialBurst = false) {
+      if (document.hidden || prefersReducedMotion) return;
+      const fromRight = Math.random() < 0.25;
+      const startX = initialBurst
+        ? Math.random() * width
+        : (fromRight ? width * (0.45 + Math.random() * 0.6) : Math.random() * width * 0.85);
+      const startY = initialBurst
+        ? Math.random() * height * 0.65
+        : Math.random() * height * 0.45 - 20;
+      const baseAngle = fromRight
+        ? (Math.PI * 0.72 + (Math.random() - 0.5) * 0.25)
+        : (Math.PI * 0.22 + (Math.random() - 0.5) * 0.28);
+      const isLimeLead = Math.random() < 0.58;
 
-          // Crisp bright core pinpoint
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
-          ctx.fill();
+      shootingStars.push({
+        x: startX,
+        y: startY,
+        length: 75 + Math.random() * 125,
+        speed: 7 + Math.random() * 8.5,
+        angle: baseAngle,
+        opacity: 1,
+        decay: 0.012 + Math.random() * 0.012,
+        headColor: isLimeLead ? PALETTE.lime : PALETTE.magenta,
+        tailMidColor: isLimeLead ? 'rgba(200, 255, 102, 0.5)' : 'rgba(255, 46, 126, 0.5)',
+        tailEndColor: isLimeLead ? 'rgba(255, 46, 126, 0)' : 'rgba(138, 92, 246, 0)',
+        thickness: 1.4 + Math.random() * 1.0
+      });
+    }
+
+    /* ---------- 4D Hypercube Setup ---------- */
+    const vertices4D = [];
+    for (let i = 0; i < 16; i++) {
+      vertices4D.push([
+        (i & 1) ? 1 : -1,
+        (i & 2) ? 1 : -1,
+        (i & 4) ? 1 : -1,
+        (i & 8) ? 1 : -1
+      ]);
+    }
+
+    const edges = [];
+    for (let i = 0; i < 16; i++) {
+      for (let b = 0; b < 4; b++) {
+        const j = i ^ (1 << b);
+        if (i < j) {
+          edges.push({ a: i, b: j, dim: b });
         }
+      }
+    }
 
-        ctx.restore();
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    window.addEventListener('pointermove', (e) => {
+      if (!width || !height) return;
+      pointer.targetX = (e.clientX / width - 0.5) * 2;
+      pointer.targetY = (e.clientY / height - 0.5) * 2;
+    }, { passive: true });
 
-        requestAnimationFrame(render);
+    function projectHypercubeVertex(v, angles, scale, cx, cy) {
+      let [x, y, z, w] = v;
+
+      let cos = Math.cos(angles.xw);
+      let sin = Math.sin(angles.xw);
+      let nx = x * cos - w * sin;
+      let nw = x * sin + w * cos;
+      x = nx;
+      w = nw;
+
+      cos = Math.cos(angles.zw);
+      sin = Math.sin(angles.zw);
+      let nz = z * cos - w * sin;
+      nw = z * sin + w * cos;
+      z = nz;
+      w = nw;
+
+      cos = Math.cos(angles.xz);
+      sin = Math.sin(angles.xz);
+      nx = x * cos - z * sin;
+      nz = x * sin + z * cos;
+      x = nx;
+      z = nz;
+
+      cos = Math.cos(angles.yz);
+      sin = Math.sin(angles.yz);
+      let ny = y * cos - z * sin;
+      nz = y * sin + z * cos;
+      y = ny;
+      z = nz;
+
+      cos = Math.cos(angles.xy);
+      sin = Math.sin(angles.xy);
+      nx = x * cos - y * sin;
+      ny = x * sin + y * cos;
+      x = nx;
+      y = ny;
+
+      const dist4D = 3.1;
+      const factor4D = dist4D / (dist4D - w);
+      const x3 = x * factor4D;
+      const y3 = y * factor4D;
+      const z3 = z * factor4D;
+
+      const dist3D = 4.2;
+      const factor3D = dist3D / (dist3D - z3);
+
+      return {
+        x: cx + x3 * scale * factor3D,
+        y: cy + y3 * scale * factor3D,
+        z3,
+        w,
+        depthScale: factor4D * factor3D
+      };
+    }
+
+    let lastTime = performance.now();
+    let elapsed = 0.65;
+
+    function drawFrame(advance = true, nowPerf = performance.now()) {
+      const dt = Math.min((nowPerf - lastTime) / 1000, 0.05);
+      lastTime = nowPerf;
+      if (advance && !prefersReducedMotion) {
+        elapsed += dt;
       }
 
-      requestAnimationFrame(render);
-    })();
-  </script>
+      pointer.x += (pointer.targetX - pointer.x) * 0.05;
+      pointer.y += (pointer.targetY - pointer.y) * 0.05;
+
+      ctx.drawImage(skyBuffer, 0, 0, width, height);
+
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        if (advance) {
+          s.phase += s.twinkleSpeed;
+          s.x += s.driftX;
+          s.y += s.driftY;
+          if (s.x < 0) s.x += width;
+          if (s.x > width) s.x -= width;
+          if (s.y < 0) s.y += height;
+          if (s.y > height) s.y -= height;
+        }
+
+        const twinkle = 0.45 + 0.55 * Math.sin(s.phase);
+        ctx.globalAlpha = Math.min(1, s.baseAlpha * twinkle);
+        const spr = s.sprite;
+        const w = spr.width * s.scale;
+        const h = spr.height * s.scale;
+        ctx.drawImage(spr, s.x - w * 0.5, s.y - h * 0.5, w, h);
+      }
+      ctx.globalAlpha = 1;
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const ss = shootingStars[i];
+        if (advance) {
+          ss.x += Math.cos(ss.angle) * ss.speed;
+          ss.y += Math.sin(ss.angle) * ss.speed;
+          ss.opacity -= ss.decay;
+
+          if (Math.random() < 0.55 && ss.opacity > 0.25 && sparkleBits.length < 90) {
+            sparkleBits.push({
+              x: ss.x + (Math.random() - 0.5) * 4,
+              y: ss.y + (Math.random() - 0.5) * 4,
+              vx: (Math.random() - 0.5) * 0.85,
+              vy: (Math.random() - 0.5) * 0.85,
+              size: Math.random() < 0.4 ? 2 : 1.5,
+              alpha: ss.opacity * 0.9,
+              decay: 0.028 + Math.random() * 0.025,
+              color: Math.random() < 0.5 ? PALETTE.lime : PALETTE.magenta
+            });
+          }
+        }
+
+        if (ss.opacity <= 0 || ss.x < -150 || ss.x > width + 150 || ss.y > height + 150) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+
+        const tailX = ss.x - Math.cos(ss.angle) * ss.length;
+        const tailY = ss.y - Math.sin(ss.angle) * ss.length;
+        const grad = ctx.createLinearGradient(ss.x, ss.y, tailX, tailY);
+        grad.addColorStop(0, ss.headColor);
+        grad.addColorStop(0.35, ss.tailMidColor);
+        grad.addColorStop(1, ss.tailEndColor);
+
+        ctx.globalAlpha = ss.opacity;
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = ss.thickness;
+        ctx.beginPath();
+        ctx.moveTo(ss.x, ss.y);
+        ctx.lineTo(tailX, tailY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(ss.x - 1.5, ss.y - 1.5, 3, 3);
+      }
+
+      for (let i = sparkleBits.length - 1; i >= 0; i--) {
+        const bit = sparkleBits[i];
+        if (advance) {
+          bit.x += bit.vx;
+          bit.y += bit.vy;
+          bit.alpha -= bit.decay;
+        }
+        if (bit.alpha <= 0) {
+          sparkleBits.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = bit.alpha;
+        ctx.fillStyle = bit.color;
+        ctx.fillRect(bit.x, bit.y, bit.size, bit.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // Render 4D Hypercube (scaled to half size)
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const baseScale = Math.min(Math.min(width, height) * 0.135, 125);
+
+      const angles = {
+        xw: elapsed * 0.42,
+        zw: elapsed * 0.27,
+        xz: elapsed * 0.31 + pointer.x * 0.45,
+        yz: 0.36 + elapsed * 0.19 + pointer.y * 0.38,
+        xy: elapsed * 0.12
+      };
+
+      const projected = vertices4D.map((v) =>
+        projectHypercubeVertex(v, angles, baseScale, cx, cy)
+      );
+
+      const sortedEdges = edges
+        .map((edge) => {
+          const pA = projected[edge.a];
+          const pB = projected[edge.b];
+          return {
+            ...edge,
+            pA,
+            pB,
+            avgZ: (pA.z3 + pB.z3) * 0.5,
+            avgW: (pA.w + pB.w) * 0.5
+          };
+        })
+        .sort((e1, e2) => e1.avgZ - e2.avgZ);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      for (let i = 0; i < sortedEdges.length; i++) {
+        const { pA, pB, dim, avgZ, avgW } = sortedEdges[i];
+        const depthNorm = Math.max(0.25, Math.min(1, (avgZ + 1.6) / 3.0));
+
+        let strokeColor;
+        let glowColor;
+        let lineWidth;
+
+        if (dim === 3) {
+          strokeColor = `rgba(167, 139, 250, ${0.32 + depthNorm * 0.42})`;
+          glowColor = 'rgba(139, 92, 246, 0.55)';
+          lineWidth = 0.8 + depthNorm * 0.5;
+        } else if (avgW >= 0) {
+          strokeColor = `rgba(163, 255, 18, ${0.36 + depthNorm * 0.54})`;
+          glowColor = 'rgba(163, 255, 18, 0.65)';
+          lineWidth = 0.9 + depthNorm * 0.7;
+        } else {
+          strokeColor = `rgba(255, 30, 173, ${0.34 + depthNorm * 0.52})`;
+          glowColor = 'rgba(255, 30, 173, 0.65)';
+          lineWidth = 0.9 + depthNorm * 0.7;
+        }
+
+        ctx.shadowBlur = 8 * depthNorm;
+        ctx.shadowColor = glowColor;
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < projected.length; i++) {
+        const p = projected[i];
+        const depthNorm = Math.max(0.3, Math.min(1, (p.z3 + 1.6) / 3.0));
+        const isLime = p.w >= 0;
+        const nodeColor = isLime ? '#a3ff12' : '#ff1ead';
+        const radius = (1.2 + depthNorm * 1.4);
+
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = nodeColor;
+        ctx.fillStyle = nodeColor;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function loop(now) {
+      if (document.hidden) {
+        animFrameId = null;
+        return;
+      }
+      drawFrame(true, now);
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    function startAnimation() {
+      if (prefersReducedMotion) {
+        drawFrame(false);
+        return;
+      }
+      if (!animFrameId && !document.hidden) {
+        animFrameId = requestAnimationFrame(loop);
+      }
+      if (!spawnIntervalId) {
+        spawnIntervalId = setInterval(() => {
+          if (document.hidden) return;
+          spawnShootingStar(false);
+        }, 1100);
+      }
+    }
+
+    function stopAnimation() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (spawnIntervalId) {
+        clearInterval(spawnIntervalId);
+        spawnIntervalId = null;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stopAnimation();
+      else startAnimation();
+    });
+
+    for (let i = 0; i < 2; i++) spawnShootingStar(true);
+    startAnimation();
+  })();
+</script>
+
 </body>
 </html>
